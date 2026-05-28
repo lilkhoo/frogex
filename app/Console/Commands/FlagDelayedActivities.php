@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class FlagDelayedActivities extends Command
 {
-    protected $signature = 'mknfroge:flag-delayed';
+    protected $signature = 'movadone:flag-delayed';
 
     protected $description = 'Tandai aktivitas yang lewat target_date dan belum completed sebagai DELAYED';
 

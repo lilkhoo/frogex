@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MovadOne — User Guide (End-to-End)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+        colors: {
+          brand: {
+            50:'#eef0ff',100:'#dde2ff',200:'#bcc4ff',300:'#919dff',
+            400:'#6471f9',500:'#4347ee',600:'#3331d8',700:'#2926b3',
+            800:'#252293',900:'#211f74',950:'#15124a'
+          },
+          accent: {
+            50:'#f7f1ff',100:'#ede0ff',200:'#dbc4ff',300:'#c198ff',
+            400:'#a665fc',500:'#8c3df5',600:'#7c2aed',700:'#6a1ed3',
+            800:'#591eaa',900:'#491c8b',950:'#2d0a5e'
+          },
+          surface: { DEFAULT:'#f7f8fb', soft:'#eef2f9', card:'#ffffff' },
+        },
+        backgroundImage: {
+          'brand-gradient':'linear-gradient(135deg, #2926b3 0%, #4347ee 50%, #7c2aed 100%)',
+          'brand-gradient-soft':'linear-gradient(135deg, #eef0ff 0%, #ffffff 50%, #f7f1ff 100%)',
+        },
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #f7f8fb; color: #15124a; }
+  .toc a.active { color: #7c2aed; font-weight: 600; background: #f7f1ff; }
+  .toc a:hover { background: #eef0ff; }
+  .module-card { transition: transform .15s ease, box-shadow .15s ease; }
+  .mermaid { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px -2px rgba(41,38,179,.08); overflow-x:auto; }
+  /* Print */
+  @media print {
+    .no-print { display: none !important; }
+    .page-break { page-break-after: always; }
+    body { background: #fff; }
+    main { margin-left: 0 !important; }
+    .module-card, .mermaid { box-shadow: none !important; border: 1px solid #e5e7eb; }
+  }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge-indigo { background: #dde2ff; color: #2926b3; }
+  .badge-violet { background: #ede0ff; color: #6a1ed3; }
+  .badge-green  { background: #d1fae5; color: #047857; }
+  .badge-amber  { background: #fef3c7; color: #b45309; }
+  .badge-rose   { background: #ffe4e6; color: #be123c; }
+  .badge-slate  { background: #e2e8f0; color: #334155; }
+  /* Mock UI helpers */
+  .mock-shell { border-radius: 14px; box-shadow: 0 10px 30px -10px rgba(41,38,179,.25); overflow: hidden; background: #fff; }
+  .mock-statusbar { background: #15124a; color: #fff; font-size: 10px; padding: 4px 12px; display:flex; justify-content:space-between; }
+  details > summary { cursor: pointer; }
+  details[open] > summary { color: #2926b3; }
+  /* Phone frame for mobile mockups */
+  .phone-frame {
+    margin: 0 auto;
+    max-width: 280px;
+    background: #15124a;
+    border-radius: 36px;
+    padding: 12px 8px;
+    box-shadow: 0 20px 40px -10px rgba(41,38,179,.35), 0 4px 8px rgba(0,0,0,.1);
+    position: relative;
+  }
+  .phone-frame::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 6px;
+    background: #000;
+    border-radius: 3px;
+    opacity: 0.5;
+    z-index: 2;
+  }
+  .phone-screen {
+    border-radius: 24px;
+    overflow: hidden;
+    background: #fff;
+    position: relative;
+  }
+  .phone-screen img {
+    width: 100%;
+    display: block;
+  }
+  .phone-caption {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #475569;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- =================== TOC SIDEBAR =================== -->
+<aside class="no-print fixed left-0 top-0 h-screen w-64 bg-white border-r border-slate-200 overflow-y-auto z-40 hidden lg:block">
+  <div class="px-6 py-5 border-b border-slate-200 bg-brand-gradient text-white">
+    <div class="text-xs font-semibold uppercase tracking-widest opacity-80">User Guide</div>
+    <div class="text-xl font-bold mt-1">MovadOne</div>
+    <div class="text-xs opacity-80 mt-1">End-to-End Business Flow</div>
+  </div>
+  <nav class="toc px-3 py-4 text-sm text-slate-700">
+    <a href="#cover" class="block px-3 py-2 rounded-lg">Cover</a>
+    <a href="#pengantar" class="block px-3 py-2 rounded-lg">1. Pengantar</a>
+    <a href="#stack" class="block px-3 py-2 rounded-lg">2. Stack &amp; Konsep</a>
+    <a href="#roles" class="block px-3 py-2 rounded-lg">3. Role &amp; Akses</a>
+    <a href="#dashboards" class="block px-3 py-2 rounded-lg">3.5 Tampilan Dashboard</a>
+    <a href="#mobile" class="block px-3 py-2 rounded-lg">3.6 Tampilan Mobile</a>
+    <a href="#quickstart" class="block px-3 py-2 rounded-lg">4. Quick Start</a>
+    <div class="px-3 mt-3 mb-1 text-[11px] font-semibold uppercase text-slate-400 tracking-widest">Modul Inti</div>
+    <a href="#attendance" class="block px-3 py-2 rounded-lg">5. Attendance</a>
+    <a href="#activity" class="block px-3 py-2 rounded-lg">6. Activity</a>
+    <a href="#daily-task" class="block px-3 py-2 rounded-lg">7. Daily Task</a>
+    <a href="#request" class="block px-3 py-2 rounded-lg">8. Manual Request</a>
+    <a href="#project" class="block px-3 py-2 rounded-lg">9. Project &amp; Member</a>
+    <a href="#sales" class="block px-3 py-2 rounded-lg">10. Sales &amp; KPI</a>
+    <a href="#team" class="block px-3 py-2 rounded-lg">11. Team (Manager)</a>
+    <a href="#admin" class="block px-3 py-2 rounded-lg">12. Admin Panel</a>
+    <div class="px-3 mt-3 mb-1 text-[11px] font-semibold uppercase text-slate-400 tracking-widest">Referensi</div>
+    <a href="#rules" class="block px-3 py-2 rounded-lg">13. Business Rules</a>
+    <a href="#automation" class="block px-3 py-2 rounded-lg">14. Automation</a>
+    <a href="#story" class="block px-3 py-2 rounded-lg">15. Cerita End-to-End</a>
+    <a href="#faq" class="block px-3 py-2 rounded-lg">16. FAQ</a>
+  </nav>
+</aside>
+
+<main class="lg:ml-64">
+
+<!-- =================== COVER =================== -->
+<section id="cover" class="min-h-screen bg-brand-gradient text-white flex items-center justify-center p-10 page-break">
+  <div class="max-w-3xl">
+    <div class="flex items-center gap-3 mb-8 opacity-90">
+      <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-2xl font-black">M</div>
+      <div>
+        <div class="text-xs uppercase tracking-[0.3em] opacity-70">Movad One</div>
+        <div class="text-sm font-semibold">Work Connected</div>
+      </div>
+    </div>
+
+    <h1 class="text-5xl md:text-6xl font-black leading-tight">
+      User Guide<br>
+      <span class="text-accent-200">End-to-End Business Flow</span>
+    </h1>
+
+    <p class="mt-6 text-lg text-white/85 max-w-2xl leading-relaxed">
+      Panduan lengkap untuk memahami alur kerja MovadOne — platform manajemen kehadiran, aktivitas, proyek, dan target penjualan untuk tim modern.
+    </p>
+
+    <div class="mt-10 grid grid-cols-3 gap-4 text-sm">
+      <div class="bg-white/10 backdrop-blur p-4 rounded-xl">
+        <div class="text-2xl font-bold">9</div>
+        <div class="opacity-80">Modul Inti</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur p-4 rounded-xl">
+        <div class="text-2xl font-bold">4</div>
+        <div class="opacity-80">Tingkat Akses</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur p-4 rounded-xl">
+        <div class="text-2xl font-bold">4</div>
+        <div class="opacity-80">Cron Otomatis</div>
+      </div>
+    </div>
+
+    <div class="mt-12 text-xs opacity-70 border-t border-white/20 pt-4">
+      <div>Dokumen versi 1.0 — 16 Mei 2026</div>
+      <div class="mt-1">© MovadOne (rebrand dari MKNFroge/Frogex per 06 Mei 2026)</div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== PENGANTAR =================== -->
+<section id="pengantar" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 1
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Pengantar MovadOne</h2>
+
+  <p class="mt-6 text-lg text-slate-700 leading-relaxed">
+    <strong>MovadOne</strong> adalah platform <em>Work Connected</em> yang menyatukan empat pilar operasional tim lapangan dan kantor:
+    <span class="text-brand-700 font-semibold">presensi berbasis lokasi</span>,
+    <span class="text-brand-700 font-semibold">manajemen aktivitas &amp; proyek</span>,
+    <span class="text-brand-700 font-semibold">target penjualan + KPI</span>, dan
+    <span class="text-brand-700 font-semibold">workflow approval</span>.
+  </p>
+
+  <div class="grid md:grid-cols-2 gap-5 mt-10">
+    <div class="bg-white p-6 rounded-2xl shadow-card border border-slate-100">
+      <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold">A</div>
+      <h3 class="mt-4 font-bold text-lg">Untuk Siapa?</h3>
+      <ul class="mt-3 text-sm text-slate-600 space-y-2 list-disc list-inside">
+        <li>Perusahaan dengan tim lapangan (sales, teknisi, distribusi)</li>
+        <li>Organisasi yang butuh validasi presensi via geofence</li>
+        <li>Tim proyek dengan target bulanan + breakdown harian</li>
+        <li>Manajer yang perlu approval workflow untuk pengajuan tim</li>
+      </ul>
+    </div>
+    <div class="bg-white p-6 rounded-2xl shadow-card border border-slate-100">
+      <div class="w-10 h-10 rounded-xl bg-accent-100 text-accent-700 flex items-center justify-center font-bold">B</div>
+      <h3 class="mt-4 font-bold text-lg">Filosofi Produk</h3>
+      <ul class="mt-3 text-sm text-slate-600 space-y-2 list-disc list-inside">
+        <li><strong>Single source of truth</strong> — 1 user, 1 catatan kehadiran per hari</li>
+        <li><strong>Audit-ready</strong> — semua event di-log (check-in, break, approval)</li>
+        <li><strong>Otomatis di belakang layar</strong> — cron menutup pekerjaan terbengkalai</li>
+        <li><strong>Mobile-first</strong> — semua interaksi karyawan didesain di HP</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-10 p-6 rounded-2xl bg-brand-gradient-soft border border-brand-100">
+    <h3 class="font-bold text-brand-800">Apa yang MovadOne <span class="underline">tidak</span> lakukan?</h3>
+    <p class="mt-2 text-sm text-slate-700">
+      Bukan payroll, bukan ERP, bukan messenger. Fokus tipis tapi dalam: <strong>siapa hadir, apa yang dikerjakan, apakah target tercapai, apa yang perlu di-approve</strong>.
+    </p>
+  </div>
+</section>
+
+<!-- =================== STACK =================== -->
+<section id="stack" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 2
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Stack &amp; Konsep Dasar</h2>
+
+  <div class="grid md:grid-cols-3 gap-4 mt-8">
+    <div class="bg-white p-5 rounded-xl border border-slate-100">
+      <div class="text-xs font-semibold uppercase text-brand-600">Backend</div>
+      <div class="mt-2 font-bold">Laravel 10.10</div>
+      <div class="text-sm text-slate-600">PHP 8.1+, Sanctum auth, Eloquent ORM</div>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-slate-100">
+      <div class="text-xs font-semibold uppercase text-accent-600">Frontend</div>
+      <div class="mt-2 font-bold">Vue 3 + Inertia.js 2.0</div>
+      <div class="text-sm text-slate-600">SPA-hybrid, Tailwind CSS 3.4, Vite 5.0</div>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-slate-100">
+      <div class="text-xs font-semibold uppercase text-brand-600">Database</div>
+      <div class="mt-2 font-bold">MySQL / PostgreSQL</div>
+      <div class="text-sm text-slate-600">Soft-delete user, audit trail, signed file URLs</div>
+    </div>
+  </div>
+
+  <h3 class="mt-12 text-2xl font-bold text-brand-900">3 Konsep Wajib Diketahui</h3>
+
+  <div class="mt-6 space-y-4">
+    <div class="flex gap-5 items-start">
+      <div class="w-10 h-10 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center font-bold">1</div>
+      <div>
+        <h4 class="font-bold text-lg">Project = Wadah Operasional</h4>
+        <p class="text-slate-600 text-sm mt-1">
+          Semua aktivitas (presensi, task, sales, request) selalu berada <em>di bawah Project</em>. Satu user bisa ikut beberapa Project dengan role berbeda di tiap Project.
+        </p>
+      </div>
+    </div>
+    <div class="flex gap-5 items-start">
+      <div class="w-10 h-10 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center font-bold">2</div>
+      <div>
+        <h4 class="font-bold text-lg">Geofence = Lingkaran Lokasi</h4>
+        <p class="text-slate-600 text-sm mt-1">
+          Setiap Project punya titik pusat (<code>latitude</code>, <code>longitude</code>) dan radius dalam meter. Karyawan hanya bisa check-in jika berada di dalam lingkaran ini (kecuali punya <code>bypass_geofence</code>).
+        </p>
+      </div>
+    </div>
+    <div class="flex gap-5 items-start">
+      <div class="w-10 h-10 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center font-bold">3</div>
+      <div>
+        <h4 class="font-bold text-lg">Status &amp; Event = Dua Lapisan</h4>
+        <p class="text-slate-600 text-sm mt-1">
+          <strong>Status</strong> = kondisi akhir (Present, Absent, Pending). <strong>Event</strong> = jejak setiap aksi (CheckIn berhasil/diblok, BreakOut overbreak, dll). Audit selalu berdasar event, bukan status.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== ROLES =================== -->
+<section id="roles" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 3
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Role &amp; Akses</h2>
+
+  <p class="mt-4 text-slate-700">Ada <strong>1 role global</strong> dan <strong>3 role per-Project</strong>. Seseorang bisa jadi Karyawan di Project A, sekaligus Admin Proyek di Project B.</p>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5">
+    <!-- Super Admin -->
+    <div class="bg-white rounded-2xl shadow-card border-l-4 border-brand-700 p-6">
+      <span class="badge badge-indigo">GLOBAL</span>
+      <h3 class="font-bold text-xl mt-2 text-brand-900">Super Admin</h3>
+      <p class="text-sm text-slate-600 mt-1">Pemilik aplikasi. Akses penuh ke <code>/admin</code>, bypass semua restriction termasuk geofence.</p>
+      <ul class="text-sm text-slate-700 mt-3 space-y-1 list-disc list-inside">
+        <li>Buat/edit Project</li>
+        <li>Manajemen user (aktif/nonaktif, reset password)</li>
+        <li>Override semua middleware <code>role.in.project</code></li>
+      </ul>
+    </div>
+
+    <!-- Admin Proyek -->
+    <div class="bg-white rounded-2xl shadow-card border-l-4 border-accent-600 p-6">
+      <span class="badge badge-violet">PER-PROJECT</span>
+      <h3 class="font-bold text-xl mt-2 text-accent-800">Admin Proyek</h3>
+      <p class="text-sm text-slate-600 mt-1">Pemegang kunci di tingkat Project. Atur anggota, target, dan setting geofence.</p>
+      <ul class="text-sm text-slate-700 mt-3 space-y-1 list-disc list-inside">
+        <li>Tambah/keluarkan anggota Project</li>
+        <li>Edit setting Project (jam kerja, radius)</li>
+        <li>Approval Manual Request &amp; Leave</li>
+        <li>Buat &amp; publish Sales Target bulanan</li>
+      </ul>
+    </div>
+
+    <!-- Supervisor -->
+    <div class="bg-white rounded-2xl shadow-card border-l-4 border-brand-500 p-6">
+      <span class="badge badge-indigo">PER-PROJECT</span>
+      <h3 class="font-bold text-xl mt-2 text-brand-800">Supervisor</h3>
+      <p class="text-sm text-slate-600 mt-1">Pengawas tim. Sama dengan Admin Proyek <em>kecuali</em> tidak bisa mengubah anggota / setting Project.</p>
+      <ul class="text-sm text-slate-700 mt-3 space-y-1 list-disc list-inside">
+        <li>Approval Manual Request</li>
+        <li>Kelola Sales Target</li>
+        <li>Monitor aktivitas tim</li>
+      </ul>
+    </div>
+
+    <!-- Karyawan -->
+    <div class="bg-white rounded-2xl shadow-card border-l-4 border-slate-400 p-6">
+      <span class="badge badge-slate">PER-PROJECT</span>
+      <h3 class="font-bold text-xl mt-2 text-slate-800">Karyawan</h3>
+      <p class="text-sm text-slate-600 mt-1">Pengguna utama. Semua interaksi harian: presensi, task, sales entry.</p>
+      <ul class="text-sm text-slate-700 mt-3 space-y-1 list-disc list-inside">
+        <li>Check-in / break / check-out</li>
+        <li>Create &amp; update Activity</li>
+        <li>Submit Manual Request</li>
+        <li>Input penjualan harian &amp; KPI</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Manager Vertical -->
+  <div class="mt-10 p-6 rounded-2xl bg-brand-gradient-soft border border-brand-100">
+    <h3 class="font-bold text-brand-900 flex items-center gap-2">
+      <span class="badge badge-violet">VERTIKAL</span>
+      Manager (Atasan Langsung)
+    </h3>
+    <p class="text-sm text-slate-700 mt-2">
+      Selain role per-Project, ada hubungan <strong>manager → reports</strong> di kolom <code>users.manager_id</code>. Ini menciptakan jalur approval kedua: seorang Manager bisa approve pengajuan dari direct reports-nya melalui menu <code>/me/team</code>, terlepas dari Project mana.
+    </p>
+  </div>
+
+  <h3 class="mt-12 text-2xl font-bold text-brand-900">Matriks Akses</h3>
+  <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+    <table class="w-full text-sm">
+      <thead class="bg-brand-50 text-brand-900">
+        <tr>
+          <th class="text-left p-3 font-semibold">Aksi</th>
+          <th class="p-3 font-semibold">Super Admin</th>
+          <th class="p-3 font-semibold">Admin Proyek</th>
+          <th class="p-3 font-semibold">Supervisor</th>
+          <th class="p-3 font-semibold">Karyawan</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 bg-white">
+        <tr><td class="p-3">Check-in / break / check-out</td><td class="text-center">✅</td><td class="text-center">✅</td><td class="text-center">✅</td><td class="text-center">✅</td></tr>
+        <tr><td class="p-3">Approve Manual Request</td><td class="text-center">✅</td><td class="text-center">✅</td><td class="text-center">✅</td><td class="text-center">—</td></tr>
+        <tr><td class="p-3">Edit anggota Project</td><td class="text-center">✅</td><td class="text-center">✅</td><td class="text-center">—</td><td class="text-center">—</td></tr>
+        <tr><td class="p-3">Edit setting geofence</td><td class="text-center">✅</td><td class="text-center">✅</td><td class="text-center">—</td><td class="text-center">—</td></tr>
+        <tr><td class="p-3">Publish Sales Target</td><td class="text-center">✅</td><td class="text-center">✅</td><td class="text-center">✅</td><td class="text-center">—</td></tr>
+        <tr><td class="p-3">Buat / edit Project</td><td class="text-center">✅</td><td class="text-center">—</td><td class="text-center">—</td><td class="text-center">—</td></tr>
+        <tr><td class="p-3">Aktif / nonaktifkan user</td><td class="text-center">✅</td><td class="text-center">—</td><td class="text-center">—</td><td class="text-center">—</td></tr>
+        <tr><td class="p-3">Bypass geofence</td><td class="text-center">✅</td><td class="text-center text-slate-400">opsional flag</td><td class="text-center text-slate-400">opsional flag</td><td class="text-center text-slate-400">opsional flag</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- =================== DASHBOARDS PER ROLE (Screenshot Real) =================== -->
+<section id="dashboards" class="bg-white py-16 page-break">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+      <span class="w-8 h-px bg-accent-600"></span> Bab 3.5 · Visual
+    </div>
+    <h2 class="text-4xl font-black mt-2 text-brand-950">Tampilan Dashboard per Role</h2>
+
+    <p class="mt-4 text-slate-700 text-lg">
+      Tiga screenshot dari aplikasi real — sama menu sidebar, tapi <strong>isi dan kemampuan yang ditampilkan berbeda per role</strong>. Inilah inti konsep <em>role-based UI</em> di MovadOne.
+    </p>
+
+    <!-- ========= KARYAWAN ========= -->
+    <div class="mt-12">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="badge badge-slate">ROLE</span>
+        <h3 class="text-2xl font-bold text-brand-900">Dashboard Karyawan</h3>
+      </div>
+
+      <figure class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft">
+        <img src="assets/dashboard-karyawan.png"
+             alt="Dashboard Karyawan — view dari user dengan role Karyawan: KPI personal kehadiran, jam kerja, daftar tugas pribadi, riwayat kehadiran, dan progress proyek."
+             class="w-full block bg-slate-50"
+             loading="lazy"/>
+        <figcaption class="bg-slate-50 px-5 py-3 text-xs text-slate-600 border-t border-slate-200">
+          📸 Tangkapan layar: <strong>Amanda Tania</strong> sebagai Karyawan di Proyek "Renovasi Kantor Pusat Jakarta"
+        </figcaption>
+      </figure>
+
+      <div class="mt-5 grid md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-brand-50 border border-brand-100">
+          <div class="text-xs font-semibold uppercase text-brand-700">Fokus Visual</div>
+          <p class="mt-1 text-sm text-slate-700">"Apa yang HARUS gw lakukan hari ini" — tombol Check-out besar, riwayat kehadiran personal</p>
+        </div>
+        <div class="p-4 rounded-xl bg-accent-50 border border-accent-200">
+          <div class="text-xs font-semibold uppercase text-accent-700">KPI yang Muncul</div>
+          <p class="mt-1 text-sm text-slate-700">Kehadiran personal (4 hadir, 3 terlambat, 0 absen), jam kerja minggu ini (25j), total tugas pribadi (5)</p>
+        </div>
+        <div class="p-4 rounded-xl bg-green-50 border border-green-200">
+          <div class="text-xs font-semibold uppercase text-green-700">Menu yang Tersedia</div>
+          <p class="mt-1 text-sm text-slate-700">Dashboard, Presensi, Aktivitas, Task Harian, Sales Harian, Sales Dashboard, Pengajuan</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= ADMIN PROYEK ========= -->
+    <div class="mt-16">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="badge badge-violet">ROLE</span>
+        <h3 class="text-2xl font-bold text-accent-800">Dashboard Admin Proyek / Supervisor</h3>
+      </div>
+
+      <figure class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft">
+        <img src="assets/dashboard-admin-proyek.png"
+             alt="Dashboard Admin Proyek — view monitoring tim: total karyawan, total kehadiran, total jam kerja, tugas selesai. Tabel Activity Monitoring menampilkan check-in/out semua anggota tim. Chart kehadiran 7 hari."
+             class="w-full block bg-slate-50"
+             loading="lazy"/>
+        <figcaption class="bg-slate-50 px-5 py-3 text-xs text-slate-600 border-t border-slate-200">
+          📸 Tangkapan layar: <strong>Bagas Pratama</strong> sebagai Supervisor di Proyek "Pembangunan Gudang Bandung"
+        </figcaption>
+      </figure>
+
+      <div class="mt-5 grid md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-brand-50 border border-brand-100">
+          <div class="text-xs font-semibold uppercase text-brand-700">Fokus Visual</div>
+          <p class="mt-1 text-sm text-slate-700">"Bagaimana keadaan TIM gw hari ini" — tabel monitoring real-time, chart trend kehadiran</p>
+        </div>
+        <div class="p-4 rounded-xl bg-accent-50 border border-accent-200">
+          <div class="text-xs font-semibold uppercase text-accent-700">KPI yang Muncul</div>
+          <p class="mt-1 text-sm text-slate-700">Total karyawan (6), total kehadiran (33), total jam kerja (280j), tugas selesai (1/5)</p>
+        </div>
+        <div class="p-4 rounded-xl bg-green-50 border border-green-200">
+          <div class="text-xs font-semibold uppercase text-green-700">Menu Tambahan</div>
+          <p class="mt-1 text-sm text-slate-700">Target Karyawan, section <strong>"MANAJER"</strong>: Tim Saya, Pengajuan Tim</p>
+        </div>
+      </div>
+
+      <div class="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-slate-700">
+        💡 <strong>Perhatikan kolom STATUS</strong> di tabel: setiap anggota tim dipasang badge real-time — Hadir, Izin, Sakit. Supervisor langsung tahu siapa yang butuh ditindaklanjuti.
+      </div>
+    </div>
+
+    <!-- ========= SUPER ADMIN ========= -->
+    <div class="mt-16">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="badge badge-adm">ROLE</span>
+        <h3 class="text-2xl font-bold text-slate-900">Dashboard Super Admin</h3>
+      </div>
+
+      <figure class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft">
+        <img src="assets/dashboard-super-admin.png"
+             alt="Dashboard Super Admin — pandangan menyeluruh: total karyawan lintas project, total proyek aktif, hadir hari ini global, jam kerja minggu ini. Activity Monitoring lintas project menampilkan karyawan dari beberapa proyek berbeda."
+             class="w-full block bg-slate-50"
+             loading="lazy"/>
+        <figcaption class="bg-slate-50 px-5 py-3 text-xs text-slate-600 border-t border-slate-200">
+          📸 Tangkapan layar: <strong>Pak Admin Utama</strong> sebagai Super Admin — melihat seluruh organisasi
+        </figcaption>
+      </figure>
+
+      <div class="mt-5 grid md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-brand-50 border border-brand-100">
+          <div class="text-xs font-semibold uppercase text-brand-700">Fokus Visual</div>
+          <p class="mt-1 text-sm text-slate-700">"Bagaimana keadaan ORGANISASI" — lintas project, semua karyawan, semua jam kerja</p>
+        </div>
+        <div class="p-4 rounded-xl bg-accent-50 border border-accent-200">
+          <div class="text-xs font-semibold uppercase text-accent-700">KPI yang Muncul</div>
+          <p class="mt-1 text-sm text-slate-700">Total karyawan global (11), proyek aktif (3), hadir hari ini (16), jam kerja minggu ini (744j)</p>
+        </div>
+        <div class="p-4 rounded-xl bg-green-50 border border-green-200">
+          <div class="text-xs font-semibold uppercase text-green-700">Menu Eksklusif</div>
+          <p class="mt-1 text-sm text-slate-700">Section <strong>"SUPER ADMIN"</strong>: Admin Dashboard, Kelola Proyek, Kelola User</p>
+        </div>
+      </div>
+
+      <div class="mt-5 p-4 rounded-xl bg-brand-gradient-soft border border-brand-100 text-sm text-slate-700">
+        💡 <strong>Lihat kolom PROYEK</strong> di tabel: karyawan dari "Renovasi Kantor Pusat Jakarta" + "Maintenance Pabrik Surabaya" muncul bersama. Hanya Super Admin yang punya view lintas project seperti ini.
+      </div>
+    </div>
+
+    <!-- COMPARISON SUMMARY -->
+    <div class="mt-16 p-6 rounded-2xl bg-brand-gradient text-white">
+      <h3 class="font-bold text-xl">Ringkasan Perbedaan</h3>
+      <div class="mt-5 grid md:grid-cols-3 gap-5 text-sm">
+        <div>
+          <div class="text-xs uppercase tracking-widest opacity-70">Karyawan</div>
+          <div class="font-bold text-lg mt-1">Self-View</div>
+          <p class="opacity-90 mt-1">Data milik sendiri. Fokus aksi harian: check-in/out, kerjakan tugas.</p>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-widest opacity-70">Admin Proyek</div>
+          <div class="font-bold text-lg mt-1">Team-View</div>
+          <p class="opacity-90 mt-1">Data semua anggota di proyek ini. Fokus monitoring &amp; approval.</p>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-widest opacity-70">Super Admin</div>
+          <div class="font-bold text-lg mt-1">Organization-View</div>
+          <p class="opacity-90 mt-1">Data lintas proyek &amp; user. Fokus governance &amp; konfigurasi.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== MOBILE RESPONSIVE PREVIEW =================== -->
+<section id="mobile" class="max-w-6xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 3.6 · Visual
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Tampilan Mobile (Responsive)</h2>
+
+  <p class="mt-4 text-slate-700 text-lg">
+    MovadOne <strong>mobile-first responsive</strong> — semua interaksi karyawan didesain pas di layar HP. Sidebar desktop otomatis collapse jadi hamburger menu, KPI cards stack vertikal, tombol jadi <em>full-width</em> untuk akses jempol.
+  </p>
+
+  <div class="mt-12 grid md:grid-cols-3 gap-8">
+    <!-- Phone 1: Login -->
+    <div>
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <img src="assets/mobile-login.png"
+               alt="Tampilan login MovadOne di mobile phone — logo MovadOne, form email + password dengan ikon mata, tombol Masuk full-width"
+               loading="lazy"/>
+        </div>
+      </div>
+      <div class="phone-caption">🔐 Login Screen</div>
+    </div>
+
+    <!-- Phone 2: Dashboard -->
+    <div>
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <img src="assets/mobile-dashboard.png"
+               alt="Tampilan Dashboard MovadOne di mobile phone — KPI cards stack vertikal, riwayat kehadiran scroll-friendly, tombol check-in/out prominent"
+               loading="lazy"/>
+        </div>
+      </div>
+      <div class="phone-caption">🏠 Dashboard Karyawan</div>
+    </div>
+
+    <!-- Phone 3: Presensi -->
+    <div>
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <img src="assets/mobile-presensi.png"
+               alt="Tampilan Presensi MovadOne di mobile phone — peta lokasi, indikator radius geofence, slot selfie, tombol konfirmasi check-in"
+               loading="lazy"/>
+        </div>
+      </div>
+      <div class="phone-caption">📍 Presensi (Check-in)</div>
+    </div>
+  </div>
+
+  <h3 class="mt-16 text-2xl font-bold text-brand-900">Adaptasi Responsive</h3>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-5">
+    <div class="p-5 rounded-2xl bg-brand-50 border border-brand-100">
+      <h4 class="font-bold text-brand-900">📐 Layout Adaptasi</h4>
+      <ul class="mt-3 text-sm text-slate-700 space-y-2 list-disc list-inside">
+        <li><strong>Sidebar → Hamburger</strong>: di breakpoint &lt; lg (1024px), sidebar 64px collapse jadi tombol menu di topbar</li>
+        <li><strong>Grid 4 kolom → 1 kolom</strong>: KPI cards stack vertikal di mobile</li>
+        <li><strong>Tabel → Card list</strong>: tabel wide jadi list card scroll-able vertical</li>
+        <li><strong>Tombol → Full-width</strong>: CTA buttons full-width biar gampang ditekan jempol</li>
+      </ul>
+    </div>
+
+    <div class="p-5 rounded-2xl bg-accent-50 border border-accent-200">
+      <h4 class="font-bold text-accent-800">⚡ Optimasi Mobile</h4>
+      <ul class="mt-3 text-sm text-slate-700 space-y-2 list-disc list-inside">
+        <li><strong>Touch target 44×44 px</strong>: semua tombol/link ukur minimum Apple HIG / Material guideline</li>
+        <li><strong>Font 16px+</strong>: biar gak auto-zoom saat input form di iOS Safari</li>
+        <li><strong>Lazy load image</strong>: file selfie / attachment di-defer biar gak boros data</li>
+        <li><strong>Native APIs</strong>: kamera HP via <code>getUserMedia</code>, GPS via <code>geolocation.getCurrentPosition</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-8 p-6 rounded-2xl bg-brand-gradient text-white">
+    <h3 class="font-bold text-xl">Kenapa Mobile-First Penting di MovadOne?</h3>
+    <div class="mt-4 grid md:grid-cols-3 gap-5 text-sm">
+      <div>
+        <div class="text-2xl font-black">📍</div>
+        <div class="font-bold mt-2">Geofence butuh GPS</div>
+        <p class="opacity-90 mt-1">GPS akurat hanya di HP, bukan di laptop kantor — jadi presensi memang dirancang untuk HP</p>
+      </div>
+      <div>
+        <div class="text-2xl font-black">📷</div>
+        <div class="font-bold mt-2">Selfie wajib pakai kamera</div>
+        <p class="opacity-90 mt-1">Karyawan butuh kamera depan untuk verifikasi check-in — fitur paling natural di HP</p>
+      </div>
+      <div>
+        <div class="text-2xl font-black">🚶</div>
+        <div class="font-bold mt-2">Sales lapangan mobile</div>
+        <p class="opacity-90 mt-1">Tim sales di lapangan, bukan di depan komputer — input penjualan harus bisa dari HP</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 p-5 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-slate-700">
+    💡 <strong>Tested across</strong>: Chrome Android, Safari iOS, Edge Mobile. Minimum viewport 320px (iPhone SE 1st gen) sampai tablet 768px.
+  </div>
+</section>
+
+<!-- =================== QUICK START =================== -->
+<section id="quickstart" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 4
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Quick Start — Hari Pertama</h2>
+
+  <div class="mt-8 grid md:grid-cols-[1fr_360px] gap-8 items-start">
+    <div>
+      <ol class="space-y-5">
+        <li class="flex gap-4">
+          <div class="w-8 h-8 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">1</div>
+          <div>
+            <div class="font-bold">Buka halaman login</div>
+            <div class="text-sm text-slate-600">URL aplikasi → masukkan <strong>email</strong> + <strong>password</strong>. Klik ikon mata 👁 untuk lihat password (komponen <code>PasswordInput</code>).</div>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <div class="w-8 h-8 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">2</div>
+          <div>
+            <div class="font-bold">Pilih Project</div>
+            <div class="text-sm text-slate-600">Jika kamu anggota lebih dari satu Project, sistem akan mengarahkan ke daftar Project. Pilih salah satu.</div>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <div class="w-8 h-8 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">3</div>
+          <div>
+            <div class="font-bold">Izinkan akses lokasi</div>
+            <div class="text-sm text-slate-600">Browser akan meminta izin GPS. <strong>Wajib di-allow</strong>, kalau tidak check-in akan diblok.</div>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <div class="w-8 h-8 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">4</div>
+          <div>
+            <div class="font-bold">Check-in</div>
+            <div class="text-sm text-slate-600">Datang ke lokasi kerja → ambil selfie → tombol "Check-in" aktif jika kamu berada dalam radius geofence.</div>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <div class="w-8 h-8 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">5</div>
+          <div>
+            <div class="font-bold">Kerjakan Activity &amp; Daily Task</div>
+            <div class="text-sm text-slate-600">Buka tab Aktivitas — update progress sepanjang hari. Centang Daily Task harianmu.</div>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <div class="w-8 h-8 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">6</div>
+          <div>
+            <div class="font-bold">Input sales (jika ada target)</div>
+            <div class="text-sm text-slate-600">Buka menu Sales → input nilai penjualan + KPI harian. Bandingkan dengan target breakdown.</div>
+          </div>
+        </li>
+        <li class="flex gap-4">
+          <div class="w-8 h-8 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">7</div>
+          <div>
+            <div class="font-bold">Check-out</div>
+            <div class="text-sm text-slate-600">Akhir hari → selfie out → check-out. Akan ada reminder jam 17:30 / 18:30 / 19:30 kalau belum.</div>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <!-- LOGIN MOCKUP SVG -->
+    <div class="mock-shell">
+      <div class="mock-statusbar"><span>09:15</span><span>📶 🔋 87%</span></div>
+      <svg viewBox="0 0 320 560" class="w-full block" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2926b3"/>
+            <stop offset="50%" stop-color="#4347ee"/>
+            <stop offset="100%" stop-color="#7c2aed"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="220" fill="url(#bg)"/>
+        <circle cx="40" cy="40" r="20" fill="white" opacity="0.15"/>
+        <text x="40" y="46" text-anchor="middle" fill="white" font-size="20" font-weight="900" font-family="Inter">M</text>
+        <text x="72" y="35" fill="white" font-size="10" font-weight="700" letter-spacing="3" font-family="Inter">MOVAD ONE</text>
+        <text x="72" y="50" fill="white" opacity="0.8" font-size="9" font-family="Inter">Work Connected</text>
+
+        <text x="160" y="120" text-anchor="middle" fill="white" font-size="22" font-weight="800" font-family="Inter">Selamat Datang</text>
+        <text x="160" y="142" text-anchor="middle" fill="white" opacity="0.85" font-size="11" font-family="Inter">Masuk untuk mulai bekerja</text>
+
+        <!-- Card -->
+        <rect x="20" y="200" width="280" height="320" rx="20" fill="white"/>
+        <text x="40" y="240" fill="#15124a" font-size="13" font-weight="600" font-family="Inter">Email</text>
+        <rect x="40" y="250" width="240" height="40" rx="10" fill="#f7f8fb" stroke="#dde2ff"/>
+        <text x="55" y="275" fill="#94a3b8" font-size="12" font-family="Inter">karyawan@movadone.test</text>
+
+        <text x="40" y="310" fill="#15124a" font-size="13" font-weight="600" font-family="Inter">Password</text>
+        <rect x="40" y="320" width="240" height="40" rx="10" fill="#f7f8fb" stroke="#dde2ff"/>
+        <text x="55" y="345" fill="#15124a" font-size="14" font-family="Inter" letter-spacing="2">••••••••</text>
+        <circle cx="265" cy="340" r="9" fill="#eef0ff"/>
+        <text x="265" y="344" text-anchor="middle" fill="#2926b3" font-size="10">👁</text>
+
+        <!-- Button -->
+        <rect x="40" y="395" width="240" height="46" rx="12" fill="#2926b3"/>
+        <text x="160" y="423" text-anchor="middle" fill="white" font-size="14" font-weight="700" font-family="Inter">Masuk</text>
+
+        <text x="160" y="475" text-anchor="middle" fill="#64748b" font-size="11" font-family="Inter">Lupa password? Hubungi admin proyekmu.</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- =================== ATTENDANCE =================== -->
+<section id="attendance" class="bg-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+      <span class="w-8 h-px bg-accent-600"></span> Bab 5 · Modul Inti
+    </div>
+    <h2 class="text-4xl font-black mt-2 text-brand-950">Attendance — Presensi &amp; Geofence</h2>
+
+    <p class="mt-4 text-slate-700 text-lg">
+      Modul presensi adalah jantung MovadOne. Setiap karyawan tercatat <strong>satu baris per hari per Project</strong>, dengan status final dan jejak event lengkap.
+    </p>
+
+    <h3 class="mt-10 text-2xl font-bold text-brand-900">Diagram Alur Harian</h3>
+    <div class="mermaid mt-4">
+flowchart LR
+    A(["Mulai Hari"]) --> B{"Sudah di lokasi?"}
+    B -->|"Tidak / di luar radius"| X["Tombol Check-in Disabled"]
+    B -->|"Ya, dalam radius"| C["Selfie In"]
+    C --> D["Check-in OK - status Present"]
+    D --> E{"Istirahat?"}
+    E -->|"Ya"| F["Break-in"]
+    F --> G["Break-out"]
+    G -->|"durasi lebih 60 min"| H["overbreak dicatat"]
+    G -->|"OK"| I["Lanjut Kerja"]
+    H --> I
+    E -->|"Tidak"| I
+    I --> J["Selfie Out - Check-out"]
+    J --> K(["Selesai - work_minutes dihitung"])
+
+    X --> Y["Submit Manual Request"]
+    Y --> Z["Tunggu Approval Supervisor"]
+
+    style D fill:#dde2ff,stroke:#2926b3
+    style K fill:#d1fae5,stroke:#047857
+    style X fill:#ffe4e6,stroke:#be123c
+    </div>
+
+    <h3 class="mt-12 text-2xl font-bold text-brand-900">Status Kehadiran</h3>
+    <div class="mt-4 grid sm:grid-cols-3 gap-3">
+      <div class="p-4 rounded-xl bg-green-50 border border-green-200">
+        <span class="badge badge-green">PRESENT</span>
+        <p class="text-sm mt-2 text-slate-700">Check-in normal, di dalam radius.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+        <span class="badge badge-amber">ON BREAK</span>
+        <p class="text-sm mt-2 text-slate-700">Karyawan sedang istirahat (break-in tanpa break-out).</p>
+      </div>
+      <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+        <span class="badge badge-amber">INCOMPLETE BREAK</span>
+        <p class="text-sm mt-2 text-slate-700">Break tidak ditutup, di-close otomatis oleh cron.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+        <span class="badge badge-rose">ABSENT</span>
+        <p class="text-sm mt-2 text-slate-700">Tidak check-in &amp; tidak ada request approved. Dipasang oleh cron jam 00:30.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+        <span class="badge badge-indigo">SICK</span>
+        <p class="text-sm mt-2 text-slate-700">Request sakit yang sudah di-approve.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+        <span class="badge badge-indigo">LEAVE</span>
+        <p class="text-sm mt-2 text-slate-700">Request izin/cuti yang sudah di-approve.</p>
+      </div>
+    </div>
+
+    <h3 class="mt-12 text-2xl font-bold text-brand-900">UI Check-in (Mockup)</h3>
+    <div class="mt-6 grid md:grid-cols-[360px_1fr] gap-8 items-start">
+      <div class="mock-shell">
+        <div class="mock-statusbar"><span>08:42</span><span>📍 GPS ON</span></div>
+        <svg viewBox="0 0 320 560" class="w-full block" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="560" fill="#f7f8fb"/>
+          <!-- Header -->
+          <rect width="320" height="80" fill="#2926b3"/>
+          <text x="20" y="32" fill="white" font-size="11" opacity="0.8" font-family="Inter">PROYEK</text>
+          <text x="20" y="52" fill="white" font-size="16" font-weight="700" font-family="Inter">PT Movad Pusat — Cabang Jakarta</text>
+          <text x="20" y="70" fill="white" opacity="0.85" font-size="10" font-family="Inter">Senin, 16 Mei 2026 · 08:42 WIB</text>
+
+          <!-- Map mock -->
+          <rect x="20" y="100" width="280" height="180" rx="14" fill="#e0e7ff"/>
+          <circle cx="160" cy="190" r="60" fill="#7c2aed" opacity="0.18" stroke="#7c2aed" stroke-dasharray="4 4"/>
+          <circle cx="160" cy="190" r="6" fill="#2926b3"/>
+          <text x="160" y="178" text-anchor="middle" fill="#15124a" font-size="9" font-weight="700" font-family="Inter">RADIUS 50 m</text>
+          <circle cx="180" cy="200" r="8" fill="#10b981" stroke="white" stroke-width="3"/>
+          <text x="180" y="225" text-anchor="middle" fill="#047857" font-size="9" font-weight="700" font-family="Inter">Kamu di sini</text>
+
+          <!-- Distance card -->
+          <rect x="20" y="300" width="280" height="60" rx="12" fill="white"/>
+          <text x="35" y="322" fill="#64748b" font-size="10" font-family="Inter">Jarak ke pusat</text>
+          <text x="35" y="345" fill="#047857" font-size="18" font-weight="800" font-family="Inter">14 m · DALAM RADIUS ✓</text>
+
+          <!-- Selfie -->
+          <rect x="20" y="380" width="280" height="80" rx="12" fill="white"/>
+          <rect x="35" y="395" width="50" height="50" rx="8" fill="#eef0ff"/>
+          <text x="60" y="425" text-anchor="middle" font-size="22">📷</text>
+          <text x="100" y="418" fill="#15124a" font-size="13" font-weight="600" font-family="Inter">Selfie In</text>
+          <text x="100" y="436" fill="#64748b" font-size="10" font-family="Inter">Wajib · Ambil foto sekarang</text>
+
+          <!-- CTA -->
+          <rect x="20" y="480" width="280" height="50" rx="12" fill="#2926b3"/>
+          <text x="160" y="510" text-anchor="middle" fill="white" font-size="15" font-weight="700" font-family="Inter">✓ Check-In Sekarang</text>
+        </svg>
+      </div>
+      <div>
+        <h4 class="font-bold text-brand-900">Apa yang dicek sebelum tombol aktif?</h4>
+        <ul class="mt-3 space-y-2 text-sm text-slate-700">
+          <li class="flex gap-2"><span class="text-green-600 font-bold">✓</span> Browser mengizinkan akses GPS</li>
+          <li class="flex gap-2"><span class="text-green-600 font-bold">✓</span> Akurasi GPS &lt; ambang batas (tidak <em>low_accuracy</em>)</li>
+          <li class="flex gap-2"><span class="text-green-600 font-bold">✓</span> Jarak ke titik pusat Project ≤ <code>radius_m</code></li>
+          <li class="flex gap-2"><span class="text-green-600 font-bold">✓</span> Selfie sudah diambil</li>
+          <li class="flex gap-2"><span class="text-green-600 font-bold">✓</span> Belum check-in untuk Project ini hari ini</li>
+        </ul>
+
+        <h4 class="font-bold text-brand-900 mt-6">Kalau diblok, kenapa?</h4>
+        <ul class="mt-3 space-y-2 text-sm text-slate-700">
+          <li class="flex gap-2"><span class="badge badge-rose shrink-0">blocked_no_gps</span> Browser tidak memberi posisi sama sekali.</li>
+          <li class="flex gap-2"><span class="badge badge-rose shrink-0">blocked_low_accuracy</span> GPS terlalu kabur (di gedung tinggi / underground).</li>
+          <li class="flex gap-2"><span class="badge badge-rose shrink-0">blocked_out_of_radius</span> Posisi di luar lingkaran geofence.</li>
+          <li class="flex gap-2"><span class="badge badge-rose shrink-0">blocked_business_rule</span> Misal: sudah check-in / Project sudah berakhir.</li>
+        </ul>
+
+        <div class="mt-6 p-4 rounded-xl bg-brand-gradient-soft border border-brand-100 text-sm text-slate-700">
+          💡 Semua blokir dicatat di tabel <code>attendance_events</code> — Supervisor bisa lihat alasan persisnya saat review request koreksi.
+        </div>
+      </div>
+    </div>
+
+    <h3 class="mt-12 text-2xl font-bold text-brand-900">Aturan Break (Istirahat)</h3>
+    <div class="mt-4 p-5 rounded-xl bg-amber-50 border border-amber-200 text-sm space-y-2">
+      <p><strong>Max break:</strong> 60 menit (config <code>movadone.attendance.break_max_minutes</code>).</p>
+      <p><strong>Overbreak:</strong> Selisih durasi - max otomatis dicatat di <code>overbreak_minutes</code>.</p>
+      <p><strong>Lupa break-out:</strong> Cron <code>movadone:close-incomplete-breaks</code> jalan tiap 15 menit (16:00–23:00) → menutup break dengan durasi = <code>work_end − break_in</code> dan menandai status <code>IncompleteBreak</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== ACTIVITY =================== -->
+<section id="activity" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 6 · Modul Inti
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Activity — Aktivitas Proyek</h2>
+
+  <p class="mt-4 text-slate-700 text-lg">
+    Activity = unit pekerjaan yang punya <strong>target_date</strong>, <strong>progress 0–100%</strong>, dan boleh dipecah jadi <strong>subtask checklist</strong>. Progress dihitung otomatis dari subtask.
+  </p>
+
+  <h3 class="mt-10 text-2xl font-bold text-brand-900">Diagram State Activity</h3>
+  <div class="mermaid mt-4">
+stateDiagram-v2
+    [*] --> Planned : Created - progress 0 persen
+    Planned --> InProgress : subtask pertama dicentang
+    InProgress --> InProgress : update progress
+    InProgress --> Completed : semua subtask done - progress 100 persen
+    Planned --> Delayed : target_date terlewat - cron 06:00
+    InProgress --> Delayed : target_date terlewat - cron 06:00
+    Delayed --> InProgress : progress bertambah
+    Delayed --> Completed : selesai dikerjakan
+    Planned --> Cancelled : dibatalkan manual
+    InProgress --> Cancelled : dibatalkan manual
+    Completed --> [*]
+    Cancelled --> [*]
+  </div>
+
+  <h3 class="mt-12 text-2xl font-bold text-brand-900">Anatomi Card Activity</h3>
+  <div class="mt-4 grid md:grid-cols-2 gap-6 items-start">
+    <!-- ACTIVITY CARD MOCKUP -->
+    <div class="mock-shell">
+      <svg viewBox="0 0 360 360" class="w-full block" xmlns="http://www.w3.org/2000/svg">
+        <rect width="360" height="360" fill="white"/>
+        <!-- Header -->
+        <rect x="20" y="20" width="320" height="50" rx="10" fill="#eef0ff"/>
+        <text x="35" y="42" fill="#2926b3" font-size="9" font-weight="700" letter-spacing="2" font-family="Inter">IN PROGRESS</text>
+        <text x="35" y="60" fill="#15124a" font-size="14" font-weight="700" font-family="Inter">Survei lokasi cabang Bekasi</text>
+        <circle cx="320" cy="45" r="14" fill="#7c2aed"/>
+        <text x="320" y="49" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">JD</text>
+
+        <!-- Target date -->
+        <text x="35" y="95" fill="#64748b" font-size="10" font-family="Inter">📅 Target: 18 Mei 2026 · 2 hari lagi</text>
+
+        <!-- Progress bar -->
+        <text x="35" y="120" fill="#15124a" font-size="11" font-weight="600" font-family="Inter">Progress</text>
+        <text x="325" y="120" text-anchor="end" fill="#2926b3" font-size="11" font-weight="800" font-family="Inter">60%</text>
+        <rect x="35" y="128" width="290" height="10" rx="5" fill="#e2e8f0"/>
+        <rect x="35" y="128" width="174" height="10" rx="5" fill="#7c2aed"/>
+
+        <!-- Subtasks -->
+        <text x="35" y="170" fill="#15124a" font-size="11" font-weight="700" font-family="Inter">Subtask (3/5)</text>
+
+        <rect x="35" y="180" width="14" height="14" rx="3" fill="#10b981"/>
+        <text x="42" y="191" text-anchor="middle" fill="white" font-size="10" font-weight="900" font-family="Inter">✓</text>
+        <text x="58" y="192" fill="#64748b" font-size="11" font-family="Inter" text-decoration="line-through">Cek koordinat di Maps</text>
+
+        <rect x="35" y="200" width="14" height="14" rx="3" fill="#10b981"/>
+        <text x="42" y="211" text-anchor="middle" fill="white" font-size="10" font-weight="900" font-family="Inter">✓</text>
+        <text x="58" y="212" fill="#64748b" font-size="11" font-family="Inter" text-decoration="line-through">Foto fasad gedung</text>
+
+        <rect x="35" y="220" width="14" height="14" rx="3" fill="#10b981"/>
+        <text x="42" y="231" text-anchor="middle" fill="white" font-size="10" font-weight="900" font-family="Inter">✓</text>
+        <text x="58" y="232" fill="#64748b" font-size="11" font-family="Inter" text-decoration="line-through">Hubungi pemilik</text>
+
+        <rect x="35" y="240" width="14" height="14" rx="3" fill="white" stroke="#cbd5e1"/>
+        <text x="58" y="252" fill="#15124a" font-size="11" font-family="Inter">Tanda tangan MOU</text>
+
+        <rect x="35" y="260" width="14" height="14" rx="3" fill="white" stroke="#cbd5e1"/>
+        <text x="58" y="272" fill="#15124a" font-size="11" font-family="Inter">Upload dokumen ke sistem</text>
+
+        <!-- Attachments -->
+        <rect x="35" y="290" width="135" height="48" rx="8" fill="#f7f8fb" stroke="#e2e8f0"/>
+        <text x="50" y="307" fill="#15124a" font-size="9" font-weight="600" font-family="Inter">📎 fasad.jpg</text>
+        <text x="50" y="322" fill="#64748b" font-size="8" font-family="Inter">2.1 MB · 2 jam lalu</text>
+
+        <rect x="180" y="290" width="160" height="48" rx="8" fill="#f7f8fb" stroke="#e2e8f0"/>
+        <text x="195" y="307" fill="#15124a" font-size="9" font-weight="600" font-family="Inter">🔗 Lokasi di Google Maps</text>
+        <text x="195" y="322" fill="#64748b" font-size="8" font-family="Inter">link · maps.app.goo.gl/...</text>
+      </svg>
+    </div>
+
+    <div>
+      <h4 class="font-bold text-brand-900">Field yang Penting</h4>
+      <ul class="mt-3 space-y-3 text-sm text-slate-700">
+        <li><strong>Title &amp; Description</strong> — deskripsi pekerjaan.</li>
+        <li><strong>Target Date</strong> — kalau lewat tanpa selesai → cron auto-tandai <em>Delayed</em>.</li>
+        <li><strong>Assignee</strong> — siapa eksekutor utama.</li>
+        <li><strong>Subtask</strong> — checklist; tiap centang ubah progress.</li>
+        <li><strong>Files</strong> — upload bukti (PDF, gambar).</li>
+        <li><strong>Link</strong> — attachment URL eksternal (BRD FR-004).</li>
+        <li><strong>Activity Log</strong> — siapa update apa, kapan.</li>
+      </ul>
+
+      <h4 class="font-bold text-brand-900 mt-6">Aturan Progress Otomatis</h4>
+      <div class="mt-3 text-sm text-slate-700 p-4 rounded-xl bg-brand-gradient-soft border border-brand-100">
+        <p><strong>Kalau ada subtask:</strong> progress = <code>(done_count ÷ total_count) × 100%</code>. Manual progress diabaikan.</p>
+        <p class="mt-2"><strong>Kalau tidak ada subtask:</strong> progress di-set manual via tombol <code>/progress</code>.</p>
+        <p class="mt-2"><strong>Saat progress = 100%:</strong> status auto-jadi <em>Completed</em>, <code>completed_at</code> diisi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== DAILY TASK =================== -->
+<section id="daily-task" class="bg-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+      <span class="w-8 h-px bg-accent-600"></span> Bab 7 · Modul Inti
+    </div>
+    <h2 class="text-4xl font-black mt-2 text-brand-950">Daily Task — Slate Harian</h2>
+
+    <p class="mt-4 text-slate-700 text-lg">
+      Daily Task = <em>to-do list pribadi</em> yang <strong>renew kosong setiap hari</strong>. Beda dengan Activity yang persisten lintas hari.
+    </p>
+
+    <div class="mt-8 grid md:grid-cols-2 gap-5">
+      <div class="p-5 rounded-xl bg-brand-50 border border-brand-100">
+        <h4 class="font-bold text-brand-900">Activity</h4>
+        <ul class="text-sm text-slate-700 mt-2 space-y-1">
+          <li>• Lintas hari, ada target_date</li>
+          <li>• Punya status (Planned…Completed)</li>
+          <li>• Bisa di-assign ke orang lain</li>
+          <li>• Punya subtask &amp; attachment</li>
+        </ul>
+      </div>
+      <div class="p-5 rounded-xl bg-accent-50 border border-accent-200">
+        <h4 class="font-bold text-accent-800">Daily Task</h4>
+        <ul class="text-sm text-slate-700 mt-2 space-y-1">
+          <li>• Per-hari, otomatis "kosong" besok pagi</li>
+          <li>• Cuma <em>done / not done</em></li>
+          <li>• Hanya milik diri sendiri</li>
+          <li>• Boleh tempel file &amp; link juga</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="mt-12 text-2xl font-bold text-brand-900">Diagram Renewal Harian</h3>
+    <div class="mermaid mt-4">
+sequenceDiagram
+    participant U as Karyawan
+    participant DB as Database
+    participant V as View
+
+    Note over U,V: Hari Senin
+    U->>DB: POST /tasks/daily Hubungi 3 klien
+    DB->>V: Tampil di list Senin
+
+    Note over U,V: Pukul 23:59 Senin
+    Note over DB: Tidak ada cron, data tetap ada<br>tapi query filter by date
+
+    Note over U,V: Hari Selasa
+    U->>V: GET /tasks/daily today=Selasa
+    V->>DB: SELECT WHERE date = 2026-05-17
+    DB-->>V: Kosong
+    V-->>U: Slate kosong, buat task baru
+    </div>
+
+    <p class="mt-4 text-sm text-slate-600">
+      Karena query selalu filter <code>WHERE date = today</code>, slate Senin tetap tersimpan untuk audit/laporan, tapi tidak muncul di tampilan Selasa. Tidak ada cron khusus untuk "kosongkan".
+    </p>
+  </div>
+</section>
+
+<!-- =================== MANUAL REQUEST =================== -->
+<section id="request" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 8 · Modul Inti
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Manual Request — Pengajuan Koreksi/Izin</h2>
+
+  <p class="mt-4 text-slate-700 text-lg">
+    Workflow untuk pengajuan: <strong>koreksi presensi</strong>, <strong>sakit</strong>, atau <strong>cuti</strong>. Selalu butuh approval.
+  </p>
+
+  <h3 class="mt-10 text-2xl font-bold text-brand-900">Flow Approval</h3>
+  <div class="mermaid mt-4">
+flowchart TD
+    A["Karyawan"]
+    A -->|"Submit"| B["Manual Request - status Pending"]
+    B --> C{"Type?"}
+    C -->|"Correction"| D["Lampirkan tanggal dan jam koreksi"]
+    C -->|"Sick"| E["Lampirkan surat dokter atau foto"]
+    C -->|"Leave"| F["Lampirkan alasan dan durasi"]
+    D --> G["Notifikasi ke Supervisor atau Admin Proyek"]
+    E --> G
+    F --> G
+    G --> H{"Review"}
+    H -->|"Approve"| I["Status Approved - reviewer_note diisi"]
+    H -->|"Reject"| J["Status Rejected - alasan ditulis"]
+    I --> K["Attendance terupdate otomatis<br>untuk Sick atau Leave"]
+    I --> L["work_minutes recalculated<br>untuk Correction"]
+    style I fill:#d1fae5,stroke:#047857
+    style J fill:#ffe4e6,stroke:#be123c
+  </div>
+
+  <h3 class="mt-12 text-2xl font-bold text-brand-900">3 Tipe Request</h3>
+  <div class="mt-4 grid md:grid-cols-3 gap-4">
+    <div class="p-5 rounded-xl bg-white border border-slate-200 shadow-card">
+      <span class="badge badge-indigo">CORRECTION</span>
+      <h4 class="font-bold mt-2">Koreksi Presensi</h4>
+      <p class="text-sm text-slate-600 mt-2">Untuk mengakui jam check-in/out yang terlewat atau salah karena GPS bermasalah.</p>
+      <div class="mt-3 text-xs text-slate-500">
+        Field: <code>correction_check_in</code>, <code>correction_check_out</code>, lampiran wajib.
+      </div>
+    </div>
+    <div class="p-5 rounded-xl bg-white border border-slate-200 shadow-card">
+      <span class="badge badge-amber">SICK</span>
+      <h4 class="font-bold mt-2">Sakit</h4>
+      <p class="text-sm text-slate-600 mt-2">Saat karyawan tidak bisa hadir karena sakit. Disetujui → Attendance status = <em>Sick</em>.</p>
+      <div class="mt-3 text-xs text-slate-500">
+        Lampirkan surat dokter (foto/pdf).
+      </div>
+    </div>
+    <div class="p-5 rounded-xl bg-white border border-slate-200 shadow-card">
+      <span class="badge badge-violet">LEAVE</span>
+      <h4 class="font-bold mt-2">Cuti / Izin</h4>
+      <p class="text-sm text-slate-600 mt-2">Untuk izin atau cuti yang direncanakan. Disetujui → Attendance status = <em>Leave</em>.</p>
+      <div class="mt-3 text-xs text-slate-500">
+        Tulis alasan, range tanggal (opsional multi-hari).
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-10 p-5 rounded-xl bg-brand-gradient-soft border border-brand-100">
+    <h4 class="font-bold text-brand-900">Aturan Penting</h4>
+    <ul class="mt-2 text-sm text-slate-700 space-y-1 list-disc list-inside">
+      <li>Request <strong>tidak bisa di-edit setelah submit</strong>. Kalau salah → reject → submit baru.</li>
+      <li>Lampiran file <strong>wajib</strong> (RequestFile).</li>
+      <li>Approver di-restrict via middleware <code>role.in.project:supervisor,admin_proyek</code>.</li>
+      <li>Super Admin selalu bisa approve sebagai bypass.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- =================== PROJECT =================== -->
+<section id="project" class="bg-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+      <span class="w-8 h-px bg-accent-600"></span> Bab 9 · Modul Inti
+    </div>
+    <h2 class="text-4xl font-black mt-2 text-brand-950">Project &amp; Anggota</h2>
+
+    <p class="mt-4 text-slate-700 text-lg">
+      Project mengikat semua data operasional. Setiap Project punya <strong>geofence sendiri</strong>, <strong>jam kerja sendiri</strong>, dan <strong>daftar anggota dengan role berbeda</strong>.
+    </p>
+
+    <h3 class="mt-10 text-2xl font-bold text-brand-900">Setting Penting Project</h3>
+    <div class="mt-4 grid md:grid-cols-2 gap-4">
+      <div class="p-5 rounded-xl bg-brand-50 border border-brand-100">
+        <h4 class="font-bold">📍 Geofence</h4>
+        <ul class="text-sm mt-2 space-y-1">
+          <li><code>latitude</code> · <code>longitude</code> — titik pusat lokasi</li>
+          <li><code>radius_m</code> — radius lingkaran dalam meter</li>
+          <li><code>address</code> — alamat manusia (bukan untuk validasi)</li>
+        </ul>
+      </div>
+      <div class="p-5 rounded-xl bg-accent-50 border border-accent-200">
+        <h4 class="font-bold">⏰ Jam Kerja</h4>
+        <ul class="text-sm mt-2 space-y-1">
+          <li><code>work_start</code> — jam mulai (HH:mm)</li>
+          <li><code>work_end</code> — jam selesai (HH:mm)</li>
+          <li><code>start_date</code> · <code>end_date</code> — masa berlaku Project</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="mt-12 text-2xl font-bold text-brand-900">Progress Project (Otomatis)</h3>
+    <div class="mt-4 grid md:grid-cols-[1fr_320px] gap-6 items-center">
+      <div>
+        <p class="text-slate-700">
+          Endpoint <code>GET /projects/{id}/progress</code> menghitung on-the-fly:
+        </p>
+        <div class="mt-3 p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-sm">
+          percent = <span class="text-accent-300">round</span>(<br>
+          &nbsp;&nbsp;<span class="text-brand-300">activities.completed</span> /<br>
+          &nbsp;&nbsp;<span class="text-brand-300">activities.where(status ≠ cancelled).count()</span><br>
+          ) × 100
+        </div>
+        <p class="text-sm text-slate-600 mt-3">
+          Activity yang <em>cancelled</em> dikecualikan dari denominator — tidak mengurangi performa tim.
+        </p>
+      </div>
+      <!-- Progress donut -->
+      <svg viewBox="0 0 200 200" class="w-48 mx-auto">
+        <circle cx="100" cy="100" r="80" fill="none" stroke="#e2e8f0" stroke-width="20"/>
+        <circle cx="100" cy="100" r="80" fill="none" stroke="#7c2aed" stroke-width="20"
+          stroke-dasharray="502.4" stroke-dashoffset="175.8"
+          transform="rotate(-90 100 100)" stroke-linecap="round"/>
+        <text x="100" y="95" text-anchor="middle" fill="#15124a" font-size="36" font-weight="900" font-family="Inter">65%</text>
+        <text x="100" y="120" text-anchor="middle" fill="#64748b" font-size="11" font-family="Inter">Project Progress</text>
+        <text x="100" y="138" text-anchor="middle" fill="#64748b" font-size="9" font-family="Inter">13 of 20 activities done</text>
+      </svg>
+    </div>
+
+    <h3 class="mt-12 text-2xl font-bold text-brand-900">Manajemen Anggota</h3>
+    <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-sm">
+        <thead class="bg-brand-50 text-brand-900">
+          <tr>
+            <th class="text-left p-3 font-semibold">Aksi</th>
+            <th class="p-3 font-semibold">Endpoint</th>
+            <th class="p-3 font-semibold">Akses</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y bg-white">
+          <tr><td class="p-3">List anggota</td><td class="p-3 font-mono text-xs">GET /projects/{id}/members</td><td class="p-3 text-center">Admin Proyek</td></tr>
+          <tr><td class="p-3">Tambah anggota</td><td class="p-3 font-mono text-xs">POST /projects/{id}/members</td><td class="p-3 text-center">Admin Proyek</td></tr>
+          <tr><td class="p-3">Ubah role anggota</td><td class="p-3 font-mono text-xs">PATCH /projects/{id}/members/{m}</td><td class="p-3 text-center">Admin Proyek</td></tr>
+          <tr><td class="p-3">Keluarkan anggota</td><td class="p-3 font-mono text-xs">DELETE /projects/{id}/members/{m}</td><td class="p-3 text-center">Admin Proyek</td></tr>
+          <tr><td class="p-3">Edit setting Project</td><td class="p-3 font-mono text-xs">PATCH /projects/{id}/settings</td><td class="p-3 text-center">Admin Proyek</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+      ⚠️ <strong>Filter wajib:</strong> Saat menambah anggota, dropdown user hanya menampilkan user dengan <code>is_active = true</code>. User non-aktif tetap muncul di laporan historis tapi tidak bisa di-assign ke Project baru.
+    </div>
+  </div>
+</section>
+
+<!-- =================== SALES =================== -->
+<section id="sales" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 10 · Modul Inti
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Sales Target &amp; KPI</h2>
+
+  <p class="mt-4 text-slate-700 text-lg">
+    Target penjualan <strong>per-individu per-bulan</strong>, dipecah otomatis menjadi <strong>target harian</strong>. Karyawan input penjualan + nilai KPI tiap hari, dashboard menunjukkan progress vs target.
+  </p>
+
+  <h3 class="mt-10 text-2xl font-bold text-brand-900">Arsitektur Data</h3>
+  <div class="mermaid mt-4">
+flowchart LR
+    A["SalesTarget<br>1 user x 1 bulan"] -->|"generate"| B["DailyTargetBreakdown<br>1 row per hari kerja"]
+    A -->|"defines"| C["kpi_definitions JSON<br>visit_count, calls, dll"]
+    D["Karyawan"]
+    D -->|"input harian"| E["DailySalesEntry<br>amount + notes"]
+    D -->|"input KPI"| F["DailyKpiEntry<br>key + value"]
+    E -.->|"compare"| B
+    F -.->|"compare"| C
+    style A fill:#dde2ff,stroke:#2926b3
+    style C fill:#ede0ff,stroke:#7c2aed
+    style E fill:#d1fae5,stroke:#047857
+  </div>
+
+  <h3 class="mt-12 text-2xl font-bold text-brand-900">Workflow Setup Target</h3>
+  <ol class="mt-4 space-y-3">
+    <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">1</span><div><strong>Create (Draft)</strong> — Admin/Supervisor isi target bulanan + working days + definisi KPI.</div></li>
+    <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">2</span><div><strong>Breakdown</strong> — Generate <code>DailyTargetBreakdown</code>: <code>monthly_target ÷ working_days</code>.</div></li>
+    <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">3</span><div><strong>Publish</strong> — Setelah publish, target aktif untuk karyawan; tidak bisa diubah lagi (versi baru = record baru).</div></li>
+    <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">4</span><div><strong>Daily Input</strong> — Karyawan buka <code>/sales/daily</code>, isi nilai penjualan + nilai KPI per key.</div></li>
+    <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center text-sm font-bold">5</span><div><strong>Dashboard</strong> — Lihat progress: hari ini, bulan berjalan, aggregat tim (sum semua user).</div></li>
+  </ol>
+
+  <h3 class="mt-12 text-2xl font-bold text-brand-900">Tampilan Dashboard Sales (Real)</h3>
+  <p class="mt-3 text-slate-700">Berikut tampilan asli <em>Sales &amp; KPI Dashboard</em> dari sudut pandang Supervisor — menampilkan personal achievement + agregat tim secara berdampingan dalam satu layar.</p>
+
+  <figure class="mt-4 rounded-2xl overflow-hidden border border-slate-200 shadow-soft">
+    <img src="assets/sales-kpi-dashboard.jpeg"
+         alt="Sales & KPI Dashboard — 4 KPI cards (Sales Pribadi 31%, Sales Tim 30%, KPI Pribadi 24%, KPI Tim 22%) dengan donut chart, line chart Sales 7 Hari Terakhir membandingkan Pribadi vs Tim, dan progress bars KPI per metrik (Jumlah Kunjungan, Follow Up Lead, Closing Deal) untuk Pribadi maupun Tim."
+         class="w-full block bg-slate-50"
+         loading="lazy"/>
+    <figcaption class="bg-slate-50 px-5 py-3 text-xs text-slate-600 border-t border-slate-200">
+      📸 Tangkapan layar: <strong>Bagas Pratama</strong> sebagai Supervisor di Proyek "Pembangunan Gudang Bandung" — periode Mei 2026
+    </figcaption>
+  </figure>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-5">
+    <div class="p-5 rounded-2xl bg-brand-50 border border-brand-100">
+      <h4 class="font-bold text-brand-900">4 KPI Cards Utama</h4>
+      <ul class="mt-3 text-sm space-y-2 text-slate-700">
+        <li class="flex gap-2"><span class="badge badge-indigo shrink-0">SALES PRIBADI</span> Achievement individu pengguna login</li>
+        <li class="flex gap-2"><span class="badge badge-violet shrink-0">SALES TIM</span> Agregat <em>sum</em> seluruh anggota tim</li>
+        <li class="flex gap-2"><span class="badge badge-indigo shrink-0">KPI PRIBADI</span> Combined weighted dari semua KPI individu</li>
+        <li class="flex gap-2"><span class="badge badge-violet shrink-0">KPI TIM</span> Cakupan: berapa karyawan capai target</li>
+      </ul>
+    </div>
+
+    <div class="p-5 rounded-2xl bg-accent-50 border border-accent-200">
+      <h4 class="font-bold text-accent-800">Komponen Pendukung</h4>
+      <ul class="mt-3 text-sm space-y-2 text-slate-700">
+        <li><strong>Donut chart</strong> di setiap card — persentase achievement vs target dengan kondisi label (<em>Non Achieved</em> / <em>Achieved</em>)</li>
+        <li><strong>Actual vs Target</strong> dalam rupiah, persis di bawah donut</li>
+        <li><strong>Line chart 7 hari</strong> — 4 garis: Pribadi Actual/Target + Tim Actual/Target (line solid vs dashed)</li>
+        <li><strong>KPI breakdown</strong> per metrik dengan progress bar: Kunjungan, Follow Up Lead, Closing Deal</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-6 p-5 rounded-2xl bg-amber-50 border border-amber-200">
+    <h4 class="font-bold text-amber-900">💡 Yang Perlu Diperhatikan</h4>
+    <ul class="mt-2 text-sm space-y-1 list-disc list-inside text-slate-700">
+      <li><strong>Pribadi vs Tim</strong> ditampilkan berdampingan — supervisor bisa cepat lihat apakah dia sendiri lagging atau timnya yang lagging</li>
+      <li>Filter periode di kanan atas: <strong>Hari / Minggu / Bulan</strong> — semua angka auto-recompute</li>
+      <li>"Cakupan target: 6/6 karyawan" di KPI Tim — artinya 6 dari 6 anggota tim sudah punya target ter-publish</li>
+      <li>Line chart solid = Actual, dashed = Target — visual yang mudah dibaca tanpa legend tambahan</li>
+    </ul>
+  </div>
+
+  <h3 class="mt-12 text-2xl font-bold text-brand-900">Mockup Tambahan (Karyawan View)</h3>
+  <p class="mt-3 text-slate-700">Sebagai pembanding, berikut tampilan ringkas yang dilihat <strong>karyawan</strong> di menu <em>Sales Harian</em> — fokus ke input + progress personal.</p>
+  <div class="mt-4 mock-shell">
+    <svg viewBox="0 0 800 360" class="w-full block" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="360" fill="#f7f8fb"/>
+      <!-- Header -->
+      <rect x="0" y="0" width="800" height="80" fill="white"/>
+      <text x="30" y="32" fill="#64748b" font-size="11" font-family="Inter">Sales Dashboard · Mei 2026</text>
+      <text x="30" y="58" fill="#15124a" font-size="22" font-weight="800" font-family="Inter">Jane Doe — Cabang Jakarta</text>
+      <rect x="650" y="25" width="125" height="34" rx="8" fill="#2926b3"/>
+      <text x="712" y="46" text-anchor="middle" fill="white" font-size="12" font-weight="600" font-family="Inter">+ Input Hari Ini</text>
+
+      <!-- KPI Cards -->
+      <rect x="30" y="100" width="180" height="100" rx="12" fill="white" stroke="#e2e8f0"/>
+      <text x="45" y="125" fill="#64748b" font-size="10" font-family="Inter">TARGET BULANAN</text>
+      <text x="45" y="155" fill="#15124a" font-size="22" font-weight="800" font-family="Inter">Rp 50.000.000</text>
+      <text x="45" y="180" fill="#7c2aed" font-size="11" font-weight="600" font-family="Inter">22 hari kerja</text>
+
+      <rect x="220" y="100" width="180" height="100" rx="12" fill="white" stroke="#e2e8f0"/>
+      <text x="235" y="125" fill="#64748b" font-size="10" font-family="Inter">TERCAPAI</text>
+      <text x="235" y="155" fill="#047857" font-size="22" font-weight="800" font-family="Inter">Rp 28.500.000</text>
+      <text x="235" y="180" fill="#047857" font-size="11" font-weight="600" font-family="Inter">57% — di depan target</text>
+
+      <rect x="410" y="100" width="180" height="100" rx="12" fill="white" stroke="#e2e8f0"/>
+      <text x="425" y="125" fill="#64748b" font-size="10" font-family="Inter">HARI INI</text>
+      <text x="425" y="155" fill="#15124a" font-size="22" font-weight="800" font-family="Inter">Rp 2.270.000</text>
+      <text x="425" y="180" fill="#7c2aed" font-size="11" font-weight="600" font-family="Inter">target Rp 2.272.727</text>
+
+      <rect x="600" y="100" width="180" height="100" rx="12" fill="white" stroke="#e2e8f0"/>
+      <text x="615" y="125" fill="#64748b" font-size="10" font-family="Inter">KPI VISIT</text>
+      <text x="615" y="155" fill="#15124a" font-size="22" font-weight="800" font-family="Inter">8 / 10</text>
+      <text x="615" y="180" fill="#b45309" font-size="11" font-weight="600" font-family="Inter">2 visit lagi</text>
+
+      <!-- Chart -->
+      <rect x="30" y="220" width="750" height="120" rx="12" fill="white" stroke="#e2e8f0"/>
+      <text x="45" y="245" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Performa Harian (Mei 2026)</text>
+
+      <!-- Bars -->
+      <g>
+        <rect x="60" y="290" width="14" height="35" fill="#dde2ff"/>
+        <rect x="80" y="280" width="14" height="45" fill="#dde2ff"/>
+        <rect x="100" y="270" width="14" height="55" fill="#7c2aed"/>
+        <rect x="120" y="285" width="14" height="40" fill="#dde2ff"/>
+        <rect x="140" y="260" width="14" height="65" fill="#7c2aed"/>
+        <rect x="160" y="275" width="14" height="50" fill="#dde2ff"/>
+        <rect x="180" y="265" width="14" height="60" fill="#7c2aed"/>
+        <rect x="200" y="280" width="14" height="45" fill="#dde2ff"/>
+        <rect x="220" y="290" width="14" height="35" fill="#dde2ff"/>
+        <rect x="240" y="270" width="14" height="55" fill="#7c2aed"/>
+        <rect x="260" y="285" width="14" height="40" fill="#dde2ff"/>
+        <rect x="280" y="275" width="14" height="50" fill="#7c2aed"/>
+        <rect x="300" y="265" width="14" height="60" fill="#dde2ff"/>
+        <rect x="320" y="260" width="14" height="65" fill="#7c2aed"/>
+        <rect x="340" y="295" width="14" height="30" fill="#dde2ff"/>
+        <rect x="360" y="280" width="14" height="45" fill="#dde2ff"/>
+      </g>
+      <!-- Target line -->
+      <line x1="55" y1="270" x2="780" y2="270" stroke="#ef4444" stroke-dasharray="4 4" stroke-width="1.5"/>
+      <text x="690" y="266" fill="#ef4444" font-size="10" font-weight="700" font-family="Inter">target harian</text>
+    </svg>
+  </div>
+
+  <div class="mt-6 p-5 rounded-xl bg-brand-gradient-soft border border-brand-100 text-sm text-slate-700">
+    💡 <strong>Agregat Tim:</strong> Total tim = sum dari setiap target per-user di Project itu. Tidak ada "target tim" terpisah — selalu hasil agregasi.
+  </div>
+</section>
+
+<!-- =================== TEAM =================== -->
+<section id="team" class="bg-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+      <span class="w-8 h-px bg-accent-600"></span> Bab 11 · Modul Inti
+    </div>
+    <h2 class="text-4xl font-black mt-2 text-brand-950">Team — Jalur Approval Manager</h2>
+
+    <p class="mt-4 text-slate-700 text-lg">
+      Selain approval per-Project, ada jalur kedua: <strong>Manager → Direct Reports</strong>. Manager melihat semua pengajuan dari bawahannya tanpa peduli Project.
+    </p>
+
+    <h3 class="mt-10 text-2xl font-bold text-brand-900">Dua Jalur Approval</h3>
+    <div class="mermaid mt-4">
+flowchart TD
+    K["Karyawan submit Manual Request"]
+    K --> J1["Jalur 1 - Project"]
+    K --> J2["Jalur 2 - Manager"]
+
+    J1 --> S1["Lihat di menu Project Requests"]
+    S1 --> R1["Supervisor atau Admin Proyek<br>di Project ini"]
+
+    J2 --> S2["Lihat di menu /me/team/requests"]
+    S2 --> R2["Manager langsung<br>via users.manager_id"]
+
+    R1 -->|"approve"| OK["Status Approved"]
+    R2 -->|"approve"| OK
+    style J1 fill:#dde2ff,stroke:#2926b3
+    style J2 fill:#ede0ff,stroke:#7c2aed
+    </div>
+
+    <p class="mt-6 text-slate-700">
+      <strong>Kenapa dua jalur?</strong> Karena seorang Manager bisa membawahi orang yang ada di <em>banyak Project berbeda</em>. Manager tidak perlu jadi anggota di tiap Project untuk approve.
+    </p>
+
+    <h3 class="mt-12 text-2xl font-bold text-brand-900">Menu Team</h3>
+    <ul class="mt-3 space-y-2 text-sm text-slate-700">
+      <li><code>GET /me/team</code> — daftar direct reports + summary kehadiran mereka hari ini</li>
+      <li><code>GET /me/team/requests</code> — antrian request yang menunggu approval</li>
+      <li><code>PATCH /me/team/requests/{req}/approve</code> — approve</li>
+      <li><code>PATCH /me/team/requests/{req}/reject</code> — reject dengan alasan</li>
+    </ul>
+  </div>
+</section>
+
+<!-- =================== ADMIN =================== -->
+<section id="admin" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 12 · Modul Inti
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Admin Panel</h2>
+
+  <p class="mt-4 text-slate-700 text-lg">
+    Eksklusif untuk Super Admin. Akses via <code>/admin</code>.
+  </p>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5">
+    <div class="bg-white rounded-2xl shadow-card p-6 border border-slate-100">
+      <h3 class="font-bold text-lg text-brand-900">🏢 Manajemen Project</h3>
+      <ul class="mt-3 text-sm space-y-1 text-slate-700">
+        <li>Create Project + setup geofence pertama kali</li>
+        <li>Edit semua Project (override Admin Proyek)</li>
+        <li>Hapus Project (cascade ke data dependen)</li>
+      </ul>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-card p-6 border border-slate-100">
+      <h3 class="font-bold text-lg text-brand-900">👥 Manajemen User</h3>
+      <ul class="mt-3 text-sm space-y-1 text-slate-700">
+        <li>Create user + atur <code>manager_id</code> + role global</li>
+        <li>Edit profil, reset password</li>
+        <li>Toggle aktif/nonaktif dengan <strong>alasan wajib</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="mt-12 text-2xl font-bold text-brand-900">Soft-Deactivation User</h3>
+  <p class="mt-2 text-slate-700">User non-aktif <strong>tidak dihapus</strong> — datanya tetap ada untuk audit/laporan historis. Hanya tidak bisa login & tidak muncul di dropdown forward-looking.</p>
+
+  <div class="mt-6 grid md:grid-cols-5 gap-3">
+    <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-center">
+      <div class="font-bold text-rose-700">Resigned</div>
+      <div class="text-xs text-slate-600 mt-1">Mengundurkan diri</div>
+    </div>
+    <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-center">
+      <div class="font-bold text-rose-700">Terminated</div>
+      <div class="text-xs text-slate-600 mt-1">Diberhentikan</div>
+    </div>
+    <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-center">
+      <div class="font-bold text-amber-700">OnLeave</div>
+      <div class="text-xs text-slate-600 mt-1">Cuti panjang</div>
+    </div>
+    <div class="p-3 rounded-lg bg-slate-100 border border-slate-200 text-center">
+      <div class="font-bold text-slate-700">Retired</div>
+      <div class="text-xs text-slate-600 mt-1">Pensiun</div>
+    </div>
+    <div class="p-3 rounded-lg bg-slate-100 border border-slate-200 text-center">
+      <div class="font-bold text-slate-700">Other</div>
+      <div class="text-xs text-slate-600 mt-1">Lainnya</div>
+    </div>
+  </div>
+
+  <div class="mt-6 p-4 rounded-xl bg-brand-gradient-soft border border-brand-100 text-sm">
+    <strong>Audit Trail:</strong> <code>deactivated_at</code> &amp; <code>deactivated_by</code> selalu diisi saat toggle nonaktif.
+  </div>
+</section>
+
+<!-- =================== BUSINESS RULES =================== -->
+<section id="rules" class="bg-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+      <span class="w-8 h-px bg-accent-600"></span> Bab 13 · Referensi
+    </div>
+    <h2 class="text-4xl font-black mt-2 text-brand-950">Business Rules — Ringkasan</h2>
+
+    <div class="mt-8 space-y-4">
+      <details class="p-5 rounded-xl bg-surface-soft border border-slate-200" open>
+        <summary class="font-bold text-brand-900">Attendance</summary>
+        <ul class="mt-3 text-sm space-y-2 list-disc list-inside text-slate-700">
+          <li>1 user × 1 project × 1 tanggal = unique constraint.</li>
+          <li>Geofence hard block — kecuali user <code>bypass_geofence = true</code>.</li>
+          <li>Break maksimal 60 menit, overbreak otomatis dihitung.</li>
+          <li>Selfie wajib untuk check-in &amp; check-out.</li>
+          <li>Status final ditentukan oleh kombinasi: event log + cron auto-flag.</li>
+        </ul>
+      </details>
+
+      <details class="p-5 rounded-xl bg-surface-soft border border-slate-200">
+        <summary class="font-bold text-brand-900">Activity</summary>
+        <ul class="mt-3 text-sm space-y-2 list-disc list-inside text-slate-700">
+          <li>Progress dari subtask <em>menggantikan</em> manual progress.</li>
+          <li>Status auto-transition: 0 → Planned, 1–99 → InProgress, 100 → Completed.</li>
+          <li><code>completed_at</code> diisi sekali (saat 100% pertama kali).</li>
+          <li>Overdue (target_date lewat) → cron flag = Delayed jam 06:00.</li>
+        </ul>
+      </details>
+
+      <details class="p-5 rounded-xl bg-surface-soft border border-slate-200">
+        <summary class="font-bold text-brand-900">Manual Request</summary>
+        <ul class="mt-3 text-sm space-y-2 list-disc list-inside text-slate-700">
+          <li>Lampiran wajib (RequestFile).</li>
+          <li>Tidak bisa diubah/duplicate setelah approve/reject.</li>
+          <li>Approve oleh Supervisor / Admin Proyek (atau Manager langsung via /me/team).</li>
+          <li>Approve Sick/Leave → update Attendance pada tanggal terkait.</li>
+        </ul>
+      </details>
+
+      <details class="p-5 rounded-xl bg-surface-soft border border-slate-200">
+        <summary class="font-bold text-brand-900">Sales Target</summary>
+        <ul class="mt-3 text-sm space-y-2 list-disc list-inside text-slate-700">
+          <li>Per-user × per-bulan = unique. Tidak ada target tim — selalu agregat sum.</li>
+          <li>Tidak bisa diubah setelah Published. Mau ubah → buat versi baru.</li>
+          <li>Breakdown harian = <code>monthly_target ÷ working_days_count</code>.</li>
+          <li>KPI didefinisikan sebagai JSON di <code>kpi_definitions</code> (key, name, target_value, unit, weight).</li>
+        </ul>
+      </details>
+
+      <details class="p-5 rounded-xl bg-surface-soft border border-slate-200">
+        <summary class="font-bold text-brand-900">User</summary>
+        <ul class="mt-3 text-sm space-y-2 list-disc list-inside text-slate-700">
+          <li>Soft delete (preserve history).</li>
+          <li>Nonaktifkan wajib pilih <code>inactive_reason</code>.</li>
+          <li>Dropdown forward-looking (anggota baru, assignee baru) filter <code>is_active = true</code>.</li>
+          <li>Laporan historis tetap menampilkan user yang sudah nonaktif.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- =================== AUTOMATION =================== -->
+<section id="automation" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 14 · Referensi
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Automation — Cron Jobs</h2>
+
+  <p class="mt-4 text-slate-700">Empat command terjadwal yang menjaga konsistensi data tanpa intervensi manusia.</p>
+
+  <div class="mt-8 space-y-4">
+    <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+      <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-xl bg-brand-700 text-white flex flex-col items-center justify-center shrink-0">
+          <div class="text-[10px] opacity-80">DAILY</div>
+          <div class="text-base font-bold">00:30</div>
+        </div>
+        <div>
+          <h4 class="font-bold text-lg">movadone:mark-absentees</h4>
+          <p class="text-sm text-slate-600 mt-1">Untuk semua Project aktif: cek user yang belum check-in dan tidak punya request Sick/Leave approved → create Attendance dengan status <code>Absent</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+      <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-xl bg-brand-700 text-white flex flex-col items-center justify-center shrink-0">
+          <div class="text-[10px] opacity-80">DAILY</div>
+          <div class="text-base font-bold">06:00</div>
+        </div>
+        <div>
+          <h4 class="font-bold text-lg">movadone:flag-delayed</h4>
+          <p class="text-sm text-slate-600 mt-1">Set status Activity = <code>Delayed</code> untuk semua activity yang <code>target_date &lt; today</code> &amp; belum Completed/Cancelled.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+      <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-xl bg-accent-600 text-white flex flex-col items-center justify-center shrink-0">
+          <div class="text-[10px] opacity-80">3×/DAY</div>
+          <div class="text-base font-bold">17/18/19</div>
+        </div>
+        <div>
+          <h4 class="font-bold text-lg">movadone:check-out-reminder</h4>
+          <p class="text-sm text-slate-600 mt-1">Pukul 17:30, 18:30, 19:30: kirim notifikasi reminder ke user yang sudah check-in tapi belum check-out.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+      <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-xl bg-accent-600 text-white flex flex-col items-center justify-center shrink-0">
+          <div class="text-[10px] opacity-80">15-min</div>
+          <div class="text-base font-bold">16–23</div>
+        </div>
+        <div>
+          <h4 class="font-bold text-lg">movadone:close-incomplete-breaks</h4>
+          <p class="text-sm text-slate-600 mt-1">Setiap 15 menit selama jam 16–23: tutup break yang lupa break-out, hitung overbreak, set status <code>IncompleteBreak</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 p-5 rounded-2xl bg-slate-900 text-slate-100 text-sm">
+    <div class="text-xs font-semibold text-accent-300 uppercase tracking-widest mb-2">Setup Cron (Server)</div>
+    <pre class="overflow-x-auto">* * * * * cd /var/www/movadone && php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</pre>
+    <p class="mt-2 text-slate-400 text-xs">Laravel scheduler menjalankan keempat command di atas berdasarkan definisi di <code>app/Console/Kernel.php</code>.</p>
+  </div>
+</section>
+
+<!-- =================== STORY =================== -->
+<section id="story" class="bg-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+      <span class="w-8 h-px bg-accent-600"></span> Bab 15 · Cerita
+    </div>
+    <h2 class="text-4xl font-black mt-2 text-brand-950">Cerita End-to-End: Sehari Bersama MovadOne</h2>
+
+    <p class="mt-4 text-slate-700 text-lg">
+      Ikuti perjalanan <strong>Jane</strong> (Karyawan Sales, Cabang Jakarta) dan <strong>Pak Budi</strong> (Admin Proyek &amp; Manager Jane) dalam satu hari kerja.
+    </p>
+
+    <div class="mt-10 space-y-6">
+      <!-- 07:55 -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">07:55</div>
+          <div class="text-xs text-slate-500">pagi</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-brand-50 border-l-4 border-brand-500">
+          <p><strong>Jane</strong> sampai di Cabang Jakarta. Buka aplikasi MovadOne di HP, browser minta izin lokasi → <em>Allow</em>. Halaman check-in: indikator menunjukkan <em>14 m · Dalam Radius</em>.</p>
+          <p class="text-sm text-slate-600 mt-2">📍 Sistem record <code>check_in_lat</code>, <code>check_in_lng</code>, distance, dan event <code>CheckIn → allowed</code>.</p>
+        </div>
+      </div>
+
+      <!-- 08:00 -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">08:00</div>
+          <div class="text-xs text-slate-500">pagi</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-green-50 border-l-4 border-green-500">
+          <p>Jane ambil selfie, klik <strong>Check-in</strong>. Status berubah ke <span class="badge badge-green">PRESENT</span>.</p>
+          <p class="text-sm text-slate-600 mt-2">Setelahnya Jane buka tab Activity — ada 3 task in-progress: "Survei lokasi Bekasi", "Follow-up klien A", "Buat proposal cabang Tangerang".</p>
+        </div>
+      </div>
+
+      <!-- 10:30 -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">10:30</div>
+          <div class="text-xs text-slate-500">pagi</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-accent-50 border-l-4 border-accent-500">
+          <p>Jane selesai meeting dengan klien A. Buka Activity "Follow-up klien A" → centang 2 subtask → progress naik dari 40% jadi 80%.</p>
+          <p class="text-sm text-slate-600 mt-2">Otomatis: <code>ActivityLog</code> mencatat "Jane checked: Kirim proposal" dan "Jane checked: Konfirmasi harga".</p>
+        </div>
+      </div>
+
+      <!-- 12:00 -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">12:00</div>
+          <div class="text-xs text-slate-500">siang</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-amber-50 border-l-4 border-amber-500">
+          <p>Jane klik <strong>Break-in</strong> untuk makan siang. Status: <span class="badge badge-amber">ON BREAK</span>.</p>
+          <p class="text-sm text-slate-600 mt-2">Timer mulai jalan. Max 60 menit.</p>
+        </div>
+      </div>
+
+      <!-- 12:45 -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">12:45</div>
+          <div class="text-xs text-slate-500">siang</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-green-50 border-l-4 border-green-500">
+          <p>Jane balik, klik <strong>Break-out</strong>. Durasi 45 menit — di bawah max, tidak ada overbreak. Status balik ke <span class="badge badge-green">PRESENT</span>.</p>
+        </div>
+      </div>
+
+      <!-- 14:00 - Mas Rudi -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">14:00</div>
+          <div class="text-xs text-slate-500">siang</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-rose-50 border-l-4 border-rose-500">
+          <p><strong>Rudi</strong> (rekan tim) sakit gigi, tidak bisa kerja besok. Buka <em>Manual Request</em> → tipe <strong>Sick</strong>, lampirkan foto resep dokter, submit.</p>
+          <p class="text-sm text-slate-600 mt-2">Notifikasi terkirim ke Pak Budi (Admin Proyek + Manager Rudi).</p>
+        </div>
+      </div>
+
+      <!-- 14:15 - Budi approve -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">14:15</div>
+          <div class="text-xs text-slate-500">siang</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-brand-50 border-l-4 border-brand-700">
+          <p><strong>Pak Budi</strong> buka menu <em>Requests</em>, baca alasan Rudi, lihat lampiran → klik <strong>Approve</strong> + tulis catatan "Get well soon".</p>
+          <p class="text-sm text-slate-600 mt-2">Sistem otomatis: besok pagi tidak akan flag Rudi sebagai Absent — sudah ada record <span class="badge badge-indigo">SICK</span> untuk tanggal itu.</p>
+        </div>
+      </div>
+
+      <!-- 16:00 - sales -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">16:00</div>
+          <div class="text-xs text-slate-500">sore</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-accent-50 border-l-4 border-accent-600">
+          <p>Jane closing deal Rp 3.500.000. Buka menu Sales → <em>Input Hari Ini</em>: amount Rp 3.500.000, KPI visit_count = 4, notes "Klien Cabang A signing kontrak 6 bulan".</p>
+          <p class="text-sm text-slate-600 mt-2">Dashboard auto-update: target hari ini 100% terpenuhi, sisa target bulan turun Rp 3.500.000.</p>
+        </div>
+      </div>
+
+      <!-- 17:30 - reminder -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">17:30</div>
+          <div class="text-xs text-slate-500">sore</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-amber-50 border-l-4 border-amber-500">
+          <p>Jane masih nge-call klien terakhir, belum check-out. Cron <code>movadone:check-out-reminder</code> jalan — Jane dapat notifikasi <em>"Jangan lupa check-out!"</em>.</p>
+        </div>
+      </div>
+
+      <!-- 17:45 - check out -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-brand-700">17:45</div>
+          <div class="text-xs text-slate-500">sore</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-green-50 border-l-4 border-green-600">
+          <p>Jane selfie out → klik <strong>Check-out</strong>. <code>work_minutes</code> = 9h 45m. Selesai hari ini.</p>
+        </div>
+      </div>
+
+      <!-- next day -->
+      <div class="flex gap-4">
+        <div class="w-20 shrink-0 text-right">
+          <div class="font-bold text-accent-700">00:30</div>
+          <div class="text-xs text-slate-500">esok hari</div>
+        </div>
+        <div class="flex-1 p-5 rounded-xl bg-slate-100 border-l-4 border-slate-400">
+          <p><strong>Cron jalan otomatis</strong>: <code>movadone:mark-absentees</code> scan Project. Rudi sudah punya record Sick (skip). Jane belum punya record untuk hari baru — tapi cron tidak buat duluan, menunggu Jane sendiri check-in. <em>Activity</em> "Buat proposal cabang Tangerang" yang target_date kemarin → flagged <span class="badge badge-amber">DELAYED</span> oleh cron 06:00.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 p-6 rounded-2xl bg-brand-gradient text-white">
+      <h3 class="font-bold text-xl">Kesimpulan Cerita</h3>
+      <p class="mt-2 text-white/90 text-sm leading-relaxed">
+        Dalam satu hari kerja, MovadOne memvalidasi presensi 2 orang, mencatat 8+ event audit, memproses 1 approval, mencatat 1 transaksi sales, dan menjalankan 4 cron job tanpa intervensi manual. Semua data tersinkron, terverifikasi lokasi, dan siap untuk laporan akhir bulan.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== FAQ =================== -->
+<section id="faq" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 16 · Referensi
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">FAQ &amp; Troubleshooting</h2>
+
+  <div class="mt-8 space-y-3">
+    <details class="p-5 rounded-xl bg-white border border-slate-200" open>
+      <summary class="font-semibold text-brand-900">Saya tidak bisa check-in walaupun sudah di kantor.</summary>
+      <p class="mt-3 text-sm text-slate-700">Cek tiga hal: (1) izin GPS browser aktif, (2) sinyal GPS bagus (keluar gedung sebentar kalau perlu), (3) memastikan kamu memang anggota Project ini. Kalau tetap diblok, submit <em>Manual Request</em> tipe Correction.</p>
+    </details>
+
+    <details class="p-5 rounded-xl bg-white border border-slate-200">
+      <summary class="font-semibold text-brand-900">Kenapa progress Activity saya tidak bertambah meski sudah saya update manual?</summary>
+      <p class="mt-3 text-sm text-slate-700">Karena Activity ini sudah punya <strong>subtask</strong>. Progress otomatis dihitung dari rasio subtask done. Hapus subtask, atau centang subtask yang relevan.</p>
+    </details>
+
+    <details class="p-5 rounded-xl bg-white border border-slate-200">
+      <summary class="font-semibold text-brand-900">Daily Task saya hilang besok pagi?</summary>
+      <p class="mt-3 text-sm text-slate-700">Itu by-design. Daily Task memang renew kosong tiap hari. Untuk task yang lintas hari, gunakan <em>Activity</em>.</p>
+    </details>
+
+    <details class="p-5 rounded-xl bg-white border border-slate-200">
+      <summary class="font-semibold text-brand-900">Saya admin proyek tapi tidak bisa edit Sales Target yang sudah Published.</summary>
+      <p class="mt-3 text-sm text-slate-700">Benar — target yang sudah Published <strong>tidak boleh</strong> diubah agar audit konsisten. Solusinya: hapus target (jika belum ada entry), atau buat versi target baru untuk periode berikutnya.</p>
+    </details>
+
+    <details class="p-5 rounded-xl bg-white border border-slate-200">
+      <summary class="font-semibold text-brand-900">Saya manager, tapi pegawai saya ada di Project yang saya bukan anggotanya. Bisa approve?</summary>
+      <p class="mt-3 text-sm text-slate-700">Bisa, lewat menu <code>/me/team/requests</code>. Jalur Manager terpisah dari jalur Project — Manager melihat semua request bawahannya tanpa peduli Project.</p>
+    </details>
+
+    <details class="p-5 rounded-xl bg-white border border-slate-200">
+      <summary class="font-semibold text-brand-900">Bagaimana cara reset password?</summary>
+      <p class="mt-3 text-sm text-slate-700">Hubungi Admin Proyek (untuk reset cepat) atau Super Admin (akses via <code>/admin/users</code>).</p>
+    </details>
+
+    <details class="p-5 rounded-xl bg-white border border-slate-200">
+      <summary class="font-semibold text-brand-900">Kenapa saya ditandai Absent padahal saya kerja dari luar?</summary>
+      <p class="mt-3 text-sm text-slate-700">Karena tidak ada check-in &amp; tidak ada request approved untuk hari itu. Submit Manual Request tipe Correction dengan jam kerja sebenarnya + bukti pendukung (foto, screenshot meeting, dll).</p>
+    </details>
+  </div>
+</section>
+
+<!-- =================== FOOTER =================== -->
+<footer class="bg-brand-950 text-white/90 mt-10 py-12 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid md:grid-cols-3 gap-8">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-black">M</div>
+          <div>
+            <div class="font-bold">MovadOne</div>
+            <div class="text-xs opacity-70">Work Connected</div>
+          </div>
+        </div>
+        <p class="text-xs opacity-70">Dokumen User Guide v1.0 — 16 Mei 2026</p>
+        <p class="text-xs opacity-70 mt-1">Rebrand dari MKNFroge/Frogex per 6 Mei 2026.</p>
+      </div>
+      <div>
+        <div class="font-semibold mb-3">Modul</div>
+        <ul class="space-y-1 text-sm opacity-80">
+          <li>Attendance · Activity · Daily Task</li>
+          <li>Manual Request · Project · Sales</li>
+          <li>Team · Admin · Profile</li>
+        </ul>
+      </div>
+      <div>
+        <div class="font-semibold mb-3">Untuk Cetak PDF</div>
+        <p class="text-sm opacity-80">Buka file ini di browser, tekan <kbd class="bg-white/10 px-2 py-0.5 rounded text-xs">Ctrl + P</kbd> → pilih "Save as PDF" → orientasi Portrait, margin Default.</p>
+      </div>
+    </div>
+    <div class="mt-10 pt-6 border-t border-white/10 text-xs opacity-60 text-center">
+      © 2026 MovadOne · Disusun untuk keperluan internal &amp; edukasi.
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<script>
+  // Mermaid init with brand color
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#dde2ff',
+      primaryTextColor: '#15124a',
+      primaryBorderColor: '#2926b3',
+      lineColor: '#7c2aed',
+      secondaryColor: '#ede0ff',
+      tertiaryColor: '#f7f8fb',
+      fontFamily: 'Inter, sans-serif'
+    },
+    flowchart: { curve: 'basis', useMaxWidth: true },
+    sequence: { actorMargin: 60 }
+  });
+
+  // Active link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const tocLinks = document.querySelectorAll('.toc a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      const top = s.getBoundingClientRect().top;
+      if (top < 120) current = s.id;
+    });
+    tocLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+
+</body>
+</html>

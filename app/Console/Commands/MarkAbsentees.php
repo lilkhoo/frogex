@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class MarkAbsentees extends Command
 {
-    protected $signature = 'mknfroge:mark-absentees
+    protected $signature = 'movadone:mark-absentees
                             {--date= : Override tanggal target (Y-m-d), default kemarin}';
 
     protected $description = 'Tandai karyawan tidak hadir (Absent) jika kemarin tidak check-in dan tidak punya pengajuan disetujui';

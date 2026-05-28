@@ -23,14 +23,25 @@ class HandleInertiaRequests extends Middleware
 
             'auth' => [
                 'user' => $user ? [
-                    'id'         => $user->id,
-                    'name'       => $user->name,
-                    'email'      => $user->email,
-                    'phone'      => $user->phone,
-                    'nik'        => $user->nik,
-                    'avatar_url' => $user->avatar_url,
-                    'is_super_admin' => (bool) $user->is_super_admin,
+                    'id'              => $user->id,
+                    'name'            => $user->name,
+                    'email'           => $user->email,
+                    'phone'           => $user->phone,
+                    'nik'             => $user->nik,
+                    'avatar_url'      => $user->avatar_url,
+                    'is_super_admin'  => (bool) $user->is_super_admin,
+                    'is_manager'      => $user->isManager(),
+                    'bypass_geofence' => (bool) $user->bypass_geofence,
                 ] : null,
+            ],
+
+            'features' => fn () => [
+                'link_attachment'  => (bool) config('movadone.features.link_attachment'),
+                'project_progress' => (bool) config('movadone.features.project_progress'),
+                'manager_role'     => (bool) config('movadone.features.manager_role'),
+                'break_attendance' => (bool) config('movadone.features.break_attendance'),
+                'geofence_enforce' => (bool) config('movadone.features.geofence_enforce'),
+                'geofence_mode'    => (string) config('movadone.attendance.geofence_mode', 'warning'),
             ],
 
             'projectContext' => fn () => $this->resolveProjectContext($request),

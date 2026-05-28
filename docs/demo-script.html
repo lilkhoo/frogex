@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MovadOne — Demo Script Presentasi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+        colors: {
+          brand: {
+            50:'#eef0ff',100:'#dde2ff',200:'#bcc4ff',300:'#919dff',
+            400:'#6471f9',500:'#4347ee',600:'#3331d8',700:'#2926b3',
+            800:'#252293',900:'#211f74',950:'#15124a'
+          },
+          accent: {
+            50:'#f7f1ff',100:'#ede0ff',200:'#dbc4ff',300:'#c198ff',
+            400:'#a665fc',500:'#8c3df5',600:'#7c2aed',700:'#6a1ed3',
+            800:'#591eaa',900:'#491c8b',950:'#2d0a5e'
+          },
+          surface: { DEFAULT:'#f7f8fb', soft:'#eef2f9', card:'#ffffff' },
+        },
+        backgroundImage: {
+          'brand-gradient':'linear-gradient(135deg, #2926b3 0%, #4347ee 50%, #7c2aed 100%)',
+          'brand-gradient-soft':'linear-gradient(135deg, #eef0ff 0%, #ffffff 50%, #f7f1ff 100%)',
+        },
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #f7f8fb; color: #15124a; }
+  .toc a.active { color: #7c2aed; font-weight: 600; background: #f7f1ff; }
+  .toc a:hover { background: #eef0ff; }
+  .step-num { font-feature-settings: 'tnum'; }
+  .talking-box { background: linear-gradient(135deg, #eef0ff 0%, #ede0ff 100%); border-left: 4px solid #7c2aed; }
+  .ui-mock { background:#fff; border-radius:12px; box-shadow: 0 10px 30px -10px rgba(41,38,179,.18); overflow:hidden; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:8px; font-size:12px; color:#cbd5e1; }
+  .nav-item.active { background: rgba(255,255,255,0.15); color:#fff; font-weight:600; }
+  .nav-icon { width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; }
+  .pulse-ring { position: relative; }
+  .pulse-ring::after {
+    content: '';
+    position: absolute; inset:-4px; border-radius: 10px;
+    border: 2px solid #f59e0b; animation: pulse 1.5s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.15); opacity: 0; }
+  }
+  /* Print */
+  @media print {
+    .no-print { display: none !important; }
+    .page-break { page-break-after: always; }
+    .step-card { page-break-inside: avoid; }
+    body { background: #fff; }
+    main { margin-left: 0 !important; }
+    .ui-mock, .step-card { box-shadow: none !important; border: 1px solid #e5e7eb; }
+    .pulse-ring::after { animation: none; opacity: 1; }
+  }
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:2px 10px; border-radius:999px; font-size:11px; font-weight:600; }
+  .badge-emp    { background:#dde2ff; color:#2926b3; }
+  .badge-sup    { background:#ede0ff; color:#6a1ed3; }
+  .badge-adm    { background:#15124a; color:#fff; }
+  .badge-time   { background:#fef3c7; color:#b45309; }
+  .badge-screen { background:#d1fae5; color:#047857; }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- =================== TOC SIDEBAR =================== -->
+<aside class="no-print fixed left-0 top-0 h-screen w-64 bg-white border-r border-slate-200 overflow-y-auto z-40 hidden lg:block">
+  <div class="px-6 py-5 border-b border-slate-200 bg-brand-gradient text-white">
+    <div class="text-xs font-semibold uppercase tracking-widest opacity-80">Demo Script</div>
+    <div class="text-xl font-bold mt-1">MovadOne</div>
+    <div class="text-xs opacity-80 mt-1">Presentasi Step-by-Step</div>
+  </div>
+  <nav class="toc px-3 py-4 text-sm text-slate-700">
+    <a href="#cover" class="block px-3 py-2 rounded-lg">Cover</a>
+    <a href="#prep" class="block px-3 py-2 rounded-lg">0. Persiapan Demo</a>
+    <a href="#opening" class="block px-3 py-2 rounded-lg">1. Opening (1 menit)</a>
+
+    <div class="px-3 mt-3 mb-1 text-[11px] font-semibold uppercase text-slate-400 tracking-widest">Part A · Karyawan</div>
+    <a href="#emp-1" class="block px-3 py-2 rounded-lg">A1. Login</a>
+    <a href="#emp-2" class="block px-3 py-2 rounded-lg">A2. Dashboard</a>
+    <a href="#emp-3" class="block px-3 py-2 rounded-lg">A3. Presensi · Check-in</a>
+    <a href="#emp-4" class="block px-3 py-2 rounded-lg">A4. Aktivitas</a>
+    <a href="#emp-5" class="block px-3 py-2 rounded-lg">A5. Task Harian</a>
+    <a href="#emp-6" class="block px-3 py-2 rounded-lg">A6. Sales Harian</a>
+    <a href="#emp-7" class="block px-3 py-2 rounded-lg">A7. Break-in / out</a>
+    <a href="#emp-8" class="block px-3 py-2 rounded-lg">A8. Pengajuan</a>
+    <a href="#emp-9" class="block px-3 py-2 rounded-lg">A9. Notifikasi</a>
+    <a href="#emp-10" class="block px-3 py-2 rounded-lg">A10. Check-out</a>
+    <a href="#emp-11" class="block px-3 py-2 rounded-lg">A11. Profil &amp; Logout</a>
+
+    <div class="px-3 mt-3 mb-1 text-[11px] font-semibold uppercase text-slate-400 tracking-widest">Part B · Supervisor</div>
+    <a href="#sup-1" class="block px-3 py-2 rounded-lg">B1. Dashboard Manager</a>
+    <a href="#sup-2" class="block px-3 py-2 rounded-lg">B2. Pengajuan Pending</a>
+    <a href="#sup-3" class="block px-3 py-2 rounded-lg">B3. Sales Target</a>
+    <a href="#sup-4" class="block px-3 py-2 rounded-lg">B4. Tim Saya</a>
+    <a href="#sup-5" class="block px-3 py-2 rounded-lg">B5. Sales Dashboard Tim</a>
+
+    <div class="px-3 mt-3 mb-1 text-[11px] font-semibold uppercase text-slate-400 tracking-widest">Part C · Super Admin</div>
+    <a href="#adm-1" class="block px-3 py-2 rounded-lg">C1. Admin Dashboard</a>
+    <a href="#adm-2" class="block px-3 py-2 rounded-lg">C2. Kelola Proyek</a>
+    <a href="#adm-3" class="block px-3 py-2 rounded-lg">C3. Kelola User</a>
+    <a href="#adm-4" class="block px-3 py-2 rounded-lg">C4. Anggota Proyek</a>
+
+    <div class="px-3 mt-3 mb-1 text-[11px] font-semibold uppercase text-slate-400 tracking-widest">Penutup</div>
+    <a href="#closing" class="block px-3 py-2 rounded-lg">Closing &amp; Q&amp;A</a>
+    <a href="#cheatsheet" class="block px-3 py-2 rounded-lg">Cheatsheet</a>
+  </nav>
+</aside>
+
+<main class="lg:ml-64">
+
+<!-- =================== COVER =================== -->
+<section id="cover" class="min-h-screen bg-brand-gradient text-white flex items-center justify-center p-10 page-break">
+  <div class="max-w-3xl">
+    <div class="flex items-center gap-3 mb-8 opacity-90">
+      <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-2xl font-black">M</div>
+      <div>
+        <div class="text-xs uppercase tracking-[0.3em] opacity-70">Movad One</div>
+        <div class="text-sm font-semibold">Work Connected</div>
+      </div>
+    </div>
+
+    <div class="badge bg-accent-300 text-accent-900 mb-4">DEMO SCRIPT</div>
+
+    <h1 class="text-5xl md:text-6xl font-black leading-tight">
+      Panduan Presentasi<br>
+      <span class="text-accent-200">Step-by-Step ke User</span>
+    </h1>
+
+    <p class="mt-6 text-lg text-white/85 max-w-2xl leading-relaxed">
+      Skrip lengkap untuk mendemonstrasikan MovadOne dari login sampai logout. Urut menu, lengkap dengan apa yang harus diklik dan apa yang harus disampaikan.
+    </p>
+
+    <div class="mt-10 grid grid-cols-3 gap-4 text-sm">
+      <div class="bg-white/10 backdrop-blur p-4 rounded-xl">
+        <div class="text-2xl font-bold">3</div>
+        <div class="opacity-80">Persona Demo</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur p-4 rounded-xl">
+        <div class="text-2xl font-bold">20</div>
+        <div class="opacity-80">Langkah Demo</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur p-4 rounded-xl">
+        <div class="text-2xl font-bold">~25</div>
+        <div class="opacity-80">Menit Total</div>
+      </div>
+    </div>
+
+    <div class="mt-10 p-5 bg-white/10 backdrop-blur rounded-xl">
+      <div class="text-xs uppercase tracking-widest opacity-70">Cara Pakai Dokumen</div>
+      <ul class="mt-2 text-sm text-white/90 space-y-1">
+        <li>👁️ <strong>Sidebar kiri</strong> = navigasi cepat ke step manapun</li>
+        <li>🎯 <strong>Kotak ungu</strong> = kalimat yang lu omongin ke audience</li>
+        <li>🖱️ <strong>Mockup nav</strong> = menu yang harus diklik (di-highlight)</li>
+        <li>⏱️ <strong>Badge waktu</strong> = perkiraan durasi per step</li>
+      </ul>
+    </div>
+
+    <div class="mt-12 text-xs opacity-70 border-t border-white/20 pt-4">
+      Dokumen v1.0 — 16 Mei 2026 · Internal use only
+    </div>
+  </div>
+</section>
+
+<!-- =================== PERSIAPAN =================== -->
+<section id="prep" class="max-w-5xl mx-auto px-6 py-16 page-break">
+  <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+    <span class="w-8 h-px bg-accent-600"></span> Bab 0
+  </div>
+  <h2 class="text-4xl font-black mt-2 text-brand-950">Persiapan Sebelum Demo</h2>
+
+  <p class="mt-4 text-slate-700 text-lg">15 menit sebelum presentasi mulai, pastiin semua ini ready.</p>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5">
+    <div class="bg-white p-5 rounded-2xl shadow border border-slate-200">
+      <h3 class="font-bold text-brand-900">💻 Equipment</h3>
+      <ul class="mt-3 text-sm text-slate-700 space-y-2">
+        <li class="flex gap-2"><input type="checkbox" class="mt-1"> Laptop charged + charger backup</li>
+        <li class="flex gap-2"><input type="checkbox" class="mt-1"> Proyektor/HDMI test mirror desktop</li>
+        <li class="flex gap-2"><input type="checkbox" class="mt-1"> Browser <strong>Chrome / Edge</strong> (bukan Firefox)</li>
+        <li class="flex gap-2"><input type="checkbox" class="mt-1"> Zoom level 110% biar audience belakang kelihatan</li>
+        <li class="flex gap-2"><input type="checkbox" class="mt-1"> Wi-Fi stable (kalau pakai server cloud)</li>
+        <li class="flex gap-2"><input type="checkbox" class="mt-1"> HP siaga untuk demo geofence (GPS aktif)</li>
+      </ul>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow border border-slate-200">
+      <h3 class="font-bold text-brand-900">🔑 Akun Demo</h3>
+      <p class="text-xs text-slate-600 mt-1">Login dummy yang harus disiapin di-DB sebelum demo</p>
+      <table class="mt-3 w-full text-sm">
+        <thead class="text-xs text-slate-500 border-b">
+          <tr><th class="text-left py-1">Role</th><th class="text-left py-1">Email</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="py-2"><span class="badge badge-emp">Karyawan</span></td><td class="py-2 font-mono text-xs">jane@movadone.test</td></tr>
+          <tr><td class="py-2"><span class="badge badge-sup">Supervisor</span></td><td class="py-2 font-mono text-xs">budi@movadone.test</td></tr>
+          <tr><td class="py-2"><span class="badge badge-adm">Super Admin</span></td><td class="py-2 font-mono text-xs">admin@movadone.test</td></tr>
+        </tbody>
+      </table>
+      <p class="mt-2 text-xs text-slate-500">Password sama untuk semua: <code>password</code> (jangan disebut keras-keras di depan audience)</p>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow border border-slate-200">
+      <h3 class="font-bold text-brand-900">📦 Data Demo</h3>
+      <ul class="mt-3 text-sm text-slate-700 space-y-2 list-disc list-inside">
+        <li>Project demo aktif (mis: "Cabang Jakarta Pusat")</li>
+        <li>Jane sudah <em>belum check-in hari ini</em> biar bisa demo check-in</li>
+        <li>Beberapa Activity in-progress (jangan kosongan)</li>
+        <li>1–2 Manual Request status Pending (buat demo approval)</li>
+        <li>Sales Target Mei 2026 sudah Published untuk Jane</li>
+      </ul>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow border border-slate-200">
+      <h3 class="font-bold text-brand-900">🚫 Antisipasi Masalah</h3>
+      <ul class="mt-3 text-sm text-slate-700 space-y-2">
+        <li><strong>GPS tidak aktif</strong> → siapin user dengan <code>bypass_geofence = true</code> sebagai backup</li>
+        <li><strong>Internet putus</strong> → siapin screenshot statis di folder backup</li>
+        <li><strong>Audience tanya detail teknis</strong> → "akan kami follow up after sesi"</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =================== OPENING =================== -->
+<section id="opening" class="bg-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+          <span class="w-8 h-px bg-accent-600"></span> Bab 1
+        </div>
+        <h2 class="text-4xl font-black mt-2 text-brand-950">Opening</h2>
+      </div>
+      <span class="badge badge-time">⏱️ 1 menit</span>
+    </div>
+
+    <div class="mt-6 talking-box p-5 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-slate-800 leading-relaxed">
+        "Selamat siang/sore Bapak/Ibu. Hari ini saya akan mendemokan <strong>MovadOne</strong> — platform <em>Work Connected</em> untuk mengelola kehadiran, aktivitas, dan target tim Anda dalam satu aplikasi.
+      </p>
+      <p class="mt-3 text-slate-800 leading-relaxed">
+        Demo ini terbagi 3 sudut pandang: <strong>Karyawan</strong> yang menggunakan harian, <strong>Supervisor</strong> yang mengawasi tim, dan <strong>Super Admin</strong> yang mengatur sistem. Estimasi 20–25 menit. Silakan sela kalau ada pertanyaan."
+      </p>
+    </div>
+
+    <div class="mt-6 p-5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="text-xs font-semibold uppercase tracking-widest text-slate-500">Tips Presenter</div>
+      <ul class="mt-2 text-sm text-slate-700 space-y-1 list-disc list-inside">
+        <li>Buka browser di mode <strong>Incognito/InPrivate</strong> — biar tidak ada cached login mengganggu</li>
+        <li>Tutup tab/aplikasi lain (Slack, WA Web) sebelum mirror</li>
+        <li>Set ke <strong>Do Not Disturb</strong> agar tidak ada popup</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =================== PART A: KARYAWAN ===================
+     Reusable mock pattern:
+     - Each step has: header, talking box, UI mockup, what user clicks
+=================== -->
+
+<section class="bg-brand-50 py-12 page-break">
+  <div class="max-w-5xl mx-auto px-6 text-center">
+    <span class="badge badge-emp">PART A</span>
+    <h2 class="text-4xl md:text-5xl font-black mt-3 text-brand-950">Demo as Karyawan</h2>
+    <p class="mt-3 text-slate-700 max-w-2xl mx-auto">Persona: <strong>Jane Doe</strong>, sales lapangan. Persona ini paling banyak interaksi dengan aplikasi — jadi paling banyak yang harus dijelaskan.</p>
+    <div class="mt-4 flex justify-center gap-3 text-xs">
+      <span class="badge badge-time">⏱️ 12 menit total</span>
+      <span class="badge badge-screen">📱 11 layar</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP A1: LOGIN ========= -->
+<section id="emp-1" class="max-w-5xl mx-auto px-6 py-12 step-card">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A1</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Halaman Login</h3>
+        <span class="badge badge-time">⏱️ 30 detik</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/login</code></p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-6">
+    <div class="ui-mock">
+      <svg viewBox="0 0 360 480" class="w-full block">
+        <rect width="360" height="480" fill="#f7f8fb"/>
+        <rect width="360" height="160" fill="url(#bg1)"/>
+        <defs>
+          <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2926b3"/><stop offset="100%" stop-color="#7c2aed"/>
+          </linearGradient>
+        </defs>
+        <circle cx="55" cy="55" r="22" fill="white" opacity="0.18"/>
+        <text x="55" y="62" text-anchor="middle" fill="white" font-size="20" font-weight="900" font-family="Inter">M</text>
+        <text x="95" y="48" fill="white" font-size="10" font-weight="700" letter-spacing="3" font-family="Inter">MOVAD ONE</text>
+        <text x="95" y="64" fill="white" opacity="0.8" font-size="9" font-family="Inter">Work Connected</text>
+        <text x="180" y="120" text-anchor="middle" fill="white" font-size="20" font-weight="800" font-family="Inter">Selamat Datang</text>
+        <text x="180" y="140" text-anchor="middle" fill="white" opacity="0.85" font-size="11" font-family="Inter">Presensi &amp; Aktivitas Berbasis Proyek</text>
+
+        <rect x="30" y="180" width="300" height="270" rx="16" fill="white" stroke="#e2e8f0"/>
+        <text x="50" y="215" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Email</text>
+        <rect x="50" y="225" width="260" height="38" rx="8" fill="#f7f8fb" stroke="#dde2ff"/>
+        <text x="62" y="249" fill="#15124a" font-size="11" font-family="Inter">jane@movadone.test</text>
+
+        <text x="50" y="285" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Password</text>
+        <rect x="50" y="295" width="260" height="38" rx="8" fill="#f7f8fb" stroke="#dde2ff"/>
+        <text x="62" y="319" fill="#15124a" font-size="14" font-family="Inter" letter-spacing="2">••••••••</text>
+        <g class="pulse-target">
+          <circle cx="295" cy="314" r="10" fill="#eef0ff"/>
+          <text x="295" y="318" text-anchor="middle" fill="#2926b3" font-size="11">👁</text>
+        </g>
+
+        <rect x="50" y="370" width="260" height="46" rx="10" fill="#2926b3"/>
+        <text x="180" y="398" text-anchor="middle" fill="white" font-size="14" font-weight="700" font-family="Inter">Masuk</text>
+      </svg>
+    </div>
+
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Isi field <strong>Email</strong> → <code>jane@movadone.test</code></li>
+        <li>Isi <strong>Password</strong> → klik ikon 👁 untuk tunjukkan fitur show/hide</li>
+        <li>Klik tombol <strong>Masuk</strong></li>
+      </ol>
+
+      <div class="mt-6 talking-box p-4 rounded-xl">
+        <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+        <p class="mt-2 text-sm text-slate-800">
+          "Pertama, user buka aplikasi MovadOne dan masuk dengan akun yang sudah dibuat admin. Perhatikan ada ikon mata di field password — fitur kecil tapi penting agar user bisa cek apakah passwordnya sudah benar."
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP A2: DASHBOARD ========= -->
+<section id="emp-2" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A2</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Dashboard Karyawan</h3>
+        <span class="badge badge-time">⏱️ 1 menit</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/dashboard</code> · Menu: <strong>Dashboard</strong></p>
+    </div>
+  </div>
+
+  <div class="ui-mock mt-6">
+    <svg viewBox="0 0 900 420" class="w-full block">
+      <!-- Sidebar -->
+      <rect x="0" y="0" width="200" height="420" fill="#15124a"/>
+      <text x="20" y="35" fill="white" font-size="11" font-weight="700" letter-spacing="2" font-family="Inter">MOVAD ONE</text>
+      <text x="20" y="48" fill="white" opacity="0.6" font-size="8" font-family="Inter">Work Connected</text>
+
+      <rect x="14" y="65" width="172" height="34" rx="6" fill="rgba(255,255,255,0.05)"/>
+      <text x="22" y="80" fill="white" opacity="0.6" font-size="8" font-family="Inter">PROYEK AKTIF</text>
+      <text x="22" y="93" fill="white" font-size="10" font-weight="600" font-family="Inter">Cabang Jakarta ▾</text>
+
+      <rect x="14" y="115" width="172" height="28" rx="6" fill="rgba(255,255,255,0.15)"/>
+      <text x="32" y="133" fill="white" font-size="11" font-weight="600" font-family="Inter">🏠 Dashboard</text>
+
+      <text x="32" y="160" fill="#94a3b8" font-size="11" font-family="Inter">📅 Presensi</text>
+      <text x="32" y="180" fill="#94a3b8" font-size="11" font-family="Inter">📋 Aktivitas</text>
+      <text x="32" y="200" fill="#94a3b8" font-size="11" font-family="Inter">✅ Task Harian</text>
+      <text x="32" y="220" fill="#94a3b8" font-size="11" font-family="Inter">💰 Sales Harian</text>
+      <text x="32" y="240" fill="#94a3b8" font-size="11" font-family="Inter">📊 Sales Dashboard</text>
+      <text x="32" y="260" fill="#94a3b8" font-size="11" font-family="Inter">📥 Pengajuan</text>
+
+      <!-- Topbar -->
+      <rect x="200" y="0" width="700" height="50" fill="white" stroke="#e2e8f0"/>
+      <text x="218" y="30" fill="#15124a" font-size="14" font-weight="700" font-family="Inter">Dashboard</text>
+      <circle cx="820" cy="25" r="8" fill="#fef3c7"/>
+      <text x="820" y="29" text-anchor="middle" font-size="10">🔔</text>
+      <circle cx="826" cy="19" r="5" fill="#ef4444"/>
+      <text x="826" y="22" text-anchor="middle" fill="white" font-size="6" font-weight="800">2</text>
+      <circle cx="860" cy="25" r="14" fill="#7c2aed"/>
+      <text x="860" y="29" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">JD</text>
+
+      <!-- Content -->
+      <rect x="200" y="50" width="700" height="370" fill="#f7f8fb"/>
+
+      <!-- KPI cards -->
+      <rect x="218" y="68" width="160" height="80" rx="10" fill="white" stroke="#e2e8f0"/>
+      <text x="232" y="88" fill="#64748b" font-size="9" font-family="Inter">KEHADIRAN HARI INI</text>
+      <text x="232" y="116" fill="#15124a" font-size="20" font-weight="800" font-family="Inter">Belum Check-in</text>
+      <text x="232" y="135" fill="#b45309" font-size="10" font-family="Inter">📍 Lokasi: dalam radius</text>
+
+      <rect x="388" y="68" width="160" height="80" rx="10" fill="white" stroke="#e2e8f0"/>
+      <text x="402" y="88" fill="#64748b" font-size="9" font-family="Inter">JAM KERJA MINGGU INI</text>
+      <text x="402" y="116" fill="#15124a" font-size="20" font-weight="800" font-family="Inter">32j 15m</text>
+      <text x="402" y="135" fill="#047857" font-size="10" font-family="Inter">▲ +2j vs minggu lalu</text>
+
+      <rect x="558" y="68" width="160" height="80" rx="10" fill="white" stroke="#e2e8f0"/>
+      <text x="572" y="88" fill="#64748b" font-size="9" font-family="Inter">TUGAS AKTIF</text>
+      <text x="572" y="116" fill="#15124a" font-size="20" font-weight="800" font-family="Inter">5 / 12</text>
+      <text x="572" y="135" fill="#7c2aed" font-size="10" font-family="Inter">7 selesai bulan ini</text>
+
+      <rect x="728" y="68" width="160" height="80" rx="10" fill="white" stroke="#e2e8f0"/>
+      <text x="742" y="88" fill="#64748b" font-size="9" font-family="Inter">PENGAJUAN</text>
+      <text x="742" y="116" fill="#15124a" font-size="20" font-weight="800" font-family="Inter">0</text>
+      <text x="742" y="135" fill="#64748b" font-size="10" font-family="Inter">pending review</text>
+
+      <!-- Quick action -->
+      <rect x="218" y="170" width="670" height="80" rx="12" fill="url(#bg2)"/>
+      <defs>
+        <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2926b3"/><stop offset="100%" stop-color="#7c2aed"/></linearGradient>
+      </defs>
+      <text x="240" y="200" fill="white" font-size="11" opacity="0.85" font-family="Inter">SIAP MULAI KERJA?</text>
+      <text x="240" y="222" fill="white" font-size="18" font-weight="800" font-family="Inter">Check-in Sekarang</text>
+      <text x="240" y="238" fill="white" font-size="10" opacity="0.85" font-family="Inter">Lokasi terdeteksi · 14m dari pusat</text>
+      <g class="pulse-target">
+        <rect x="730" y="195" width="140" height="36" rx="10" fill="white"/>
+        <text x="800" y="218" text-anchor="middle" fill="#2926b3" font-size="13" font-weight="800" font-family="Inter">✓ Check-in →</text>
+      </g>
+
+      <!-- Recent attendance -->
+      <text x="218" y="285" fill="#15124a" font-size="12" font-weight="700" font-family="Inter">Presensi 7 Hari Terakhir</text>
+      <g>
+        <rect x="218" y="295" width="35" height="40" rx="6" fill="#10b981"/>
+        <text x="235" y="320" text-anchor="middle" fill="white" font-size="9" font-weight="700">Sn</text>
+        <rect x="258" y="295" width="35" height="40" rx="6" fill="#10b981"/>
+        <text x="275" y="320" text-anchor="middle" fill="white" font-size="9" font-weight="700">Sl</text>
+        <rect x="298" y="295" width="35" height="40" rx="6" fill="#10b981"/>
+        <text x="315" y="320" text-anchor="middle" fill="white" font-size="9" font-weight="700">Rb</text>
+        <rect x="338" y="295" width="35" height="40" rx="6" fill="#10b981"/>
+        <text x="355" y="320" text-anchor="middle" fill="white" font-size="9" font-weight="700">Km</text>
+        <rect x="378" y="295" width="35" height="40" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+        <text x="395" y="320" text-anchor="middle" fill="#b45309" font-size="9" font-weight="700">Jm</text>
+        <rect x="418" y="295" width="35" height="40" rx="6" fill="#e2e8f0"/>
+        <text x="435" y="320" text-anchor="middle" fill="#64748b" font-size="9" font-weight="700">Sb</text>
+        <rect x="458" y="295" width="35" height="40" rx="6" fill="#dde2ff" stroke="#2926b3" stroke-width="2"/>
+        <text x="475" y="320" text-anchor="middle" fill="#2926b3" font-size="9" font-weight="700">HARI INI</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-4">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>(Otomatis muncul setelah login) — landing default</li>
+        <li>Tunjuk <strong>KPI cards</strong> di atas: Kehadiran, Jam Kerja, Tugas, Pengajuan</li>
+        <li>Tunjuk banner <strong>"Check-in Sekarang"</strong> — call-to-action utama hari ini</li>
+        <li>Tunjuk grid 7 hari — riwayat singkat kehadiran</li>
+      </ol>
+    </div>
+
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Setelah login, karyawan langsung masuk ke Dashboard. Di sini ada 4 angka penting yang langsung kelihatan: status kehadiran, total jam kerja minggu ini, tugas aktif, dan pengajuan pending.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Kalau hari ini belum check-in, banner ungu ini muncul mengajak langsung check-in — jadi tidak perlu cari-cari menu."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP A3: CHECK-IN ========= -->
+<section id="emp-3" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A3</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Presensi → Check-In</h3>
+        <span class="badge badge-time">⏱️ 2 menit</span>
+        <span class="badge badge-emp">Karyawan</span>
+        <span class="badge bg-amber-100 text-amber-800">HIGHLIGHT FITUR</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/attendance/check-in</code> · Menu sidebar: <strong>Presensi</strong></p>
+    </div>
+  </div>
+
+  <div class="ui-mock mt-6">
+    <svg viewBox="0 0 900 480" class="w-full block">
+      <!-- Sidebar -->
+      <rect x="0" y="0" width="200" height="480" fill="#15124a"/>
+      <text x="20" y="35" fill="white" font-size="11" font-weight="700" letter-spacing="2" font-family="Inter">MOVAD ONE</text>
+      <rect x="14" y="65" width="172" height="34" rx="6" fill="rgba(255,255,255,0.05)"/>
+      <text x="22" y="80" fill="white" opacity="0.6" font-size="8" font-family="Inter">PROYEK AKTIF</text>
+      <text x="22" y="93" fill="white" font-size="10" font-weight="600" font-family="Inter">Cabang Jakarta ▾</text>
+
+      <text x="32" y="135" fill="#94a3b8" font-size="11" font-family="Inter">🏠 Dashboard</text>
+
+      <rect x="14" y="148" width="172" height="28" rx="6" fill="rgba(255,255,255,0.15)" stroke="#f59e0b" stroke-width="2"/>
+      <text x="32" y="166" fill="white" font-size="11" font-weight="700" font-family="Inter">📅 Presensi</text>
+
+      <text x="32" y="195" fill="#94a3b8" font-size="11" font-family="Inter">📋 Aktivitas</text>
+      <text x="32" y="215" fill="#94a3b8" font-size="11" font-family="Inter">✅ Task Harian</text>
+      <text x="32" y="235" fill="#94a3b8" font-size="11" font-family="Inter">💰 Sales Harian</text>
+      <text x="32" y="255" fill="#94a3b8" font-size="11" font-family="Inter">📊 Sales Dashboard</text>
+      <text x="32" y="275" fill="#94a3b8" font-size="11" font-family="Inter">📥 Pengajuan</text>
+
+      <!-- Main -->
+      <rect x="200" y="0" width="700" height="50" fill="white" stroke="#e2e8f0"/>
+      <text x="218" y="30" fill="#15124a" font-size="14" font-weight="700" font-family="Inter">Check-in Hari Ini</text>
+
+      <rect x="200" y="50" width="700" height="430" fill="#f7f8fb"/>
+
+      <!-- Map -->
+      <rect x="218" y="68" width="430" height="240" rx="12" fill="#e0e7ff"/>
+      <circle cx="433" cy="188" r="80" fill="#7c2aed" opacity="0.18" stroke="#7c2aed" stroke-dasharray="5 5"/>
+      <circle cx="433" cy="188" r="8" fill="#2926b3"/>
+      <text x="433" y="175" text-anchor="middle" fill="#15124a" font-size="9" font-weight="700" font-family="Inter">PUSAT PROYEK</text>
+      <circle cx="458" cy="202" r="9" fill="#10b981" stroke="white" stroke-width="3"/>
+      <text x="458" y="227" text-anchor="middle" fill="#047857" font-size="9" font-weight="700" font-family="Inter">▼ Anda di sini</text>
+      <text x="220" y="85" fill="#15124a" font-size="11" font-weight="700" font-family="Inter">📍 PETA LOKASI</text>
+
+      <!-- Status & action -->
+      <rect x="664" y="68" width="220" height="80" rx="12" fill="white" stroke="#10b981" stroke-width="2"/>
+      <text x="680" y="90" fill="#047857" font-size="10" font-weight="700" font-family="Inter">✓ DALAM RADIUS</text>
+      <text x="680" y="115" fill="#15124a" font-size="22" font-weight="800" font-family="Inter">14 meter</text>
+      <text x="680" y="135" fill="#64748b" font-size="10" font-family="Inter">dari titik pusat (radius 50m)</text>
+
+      <rect x="664" y="160" width="220" height="80" rx="12" fill="white" stroke="#e2e8f0"/>
+      <text x="680" y="180" fill="#64748b" font-size="10" font-weight="700" font-family="Inter">GPS ACCURACY</text>
+      <text x="680" y="208" fill="#15124a" font-size="18" font-weight="800" font-family="Inter">±5 m</text>
+      <text x="680" y="226" fill="#047857" font-size="10" font-family="Inter">Akurasi bagus</text>
+
+      <rect x="664" y="252" width="220" height="56" rx="10" fill="#fef3c7"/>
+      <text x="680" y="275" fill="#b45309" font-size="10" font-weight="700" font-family="Inter">⏰ JAM KERJA</text>
+      <text x="680" y="295" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">08:00 — 17:00</text>
+
+      <!-- Selfie -->
+      <rect x="218" y="328" width="430" height="76" rx="12" fill="white" stroke="#e2e8f0"/>
+      <rect x="234" y="344" width="44" height="44" rx="8" fill="#eef0ff"/>
+      <text x="256" y="372" text-anchor="middle" font-size="20">📷</text>
+      <text x="290" y="362" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Selfie In</text>
+      <text x="290" y="380" fill="#64748b" font-size="10" font-family="Inter">Klik untuk ambil foto · Wajib</text>
+      <rect x="540" y="350" width="92" height="34" rx="8" fill="#2926b3"/>
+      <text x="586" y="370" text-anchor="middle" fill="white" font-size="11" font-weight="700" font-family="Inter">📷 Ambil</text>
+
+      <!-- CTA -->
+      <g class="pulse-target">
+        <rect x="218" y="424" width="666" height="42" rx="10" fill="#2926b3"/>
+        <text x="551" y="450" text-anchor="middle" fill="white" font-size="14" font-weight="800" font-family="Inter">✓ KONFIRMASI CHECK-IN</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-4">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Presensi</strong> di sidebar (atau klik banner di dashboard)</li>
+        <li>Browser minta izin GPS → klik <strong>Allow</strong> (jelaskan ini hanya sekali)</li>
+        <li>Tunjuk <em>peta</em>: titik ungu = pusat kantor, hijau = lokasi user</li>
+        <li>Klik <strong>📷 Ambil</strong> → kamera aktif → ambil selfie</li>
+        <li>Klik <strong>✓ KONFIRMASI CHECK-IN</strong></li>
+      </ol>
+    </div>
+
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Ini fitur kunci MovadOne — <strong>presensi berbasis lokasi (geofence)</strong>. Sistem otomatis cek dua hal: <em>jarak user dari kantor</em>, dan <em>akurasi GPS</em>. Kalau user di luar radius, tombol check-in tidak aktif.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Plus wajib <strong>selfie</strong>, jadi tidak bisa titip absen. Semua disimpan jadi bukti audit. Hasil check-in dicatat lengkap: jam, koordinat, jarak, dan event log apakah berhasil atau diblok."
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-5 p-4 rounded-xl bg-rose-50 border border-rose-200">
+    <div class="text-xs font-semibold uppercase tracking-widest text-rose-700">Antisipasi Pertanyaan</div>
+    <p class="mt-1 text-sm text-slate-700">
+      <strong>"Bagaimana kalau karyawan WFH atau dinas luar?"</strong> → Mereka submit <em>Manual Request type Correction</em> (akan kita demokan di langkah A8). Atau Admin bisa set <code>bypass_geofence = true</code> untuk role tertentu.
+    </p>
+  </div>
+</section>
+
+<!-- ========= STEP A4: ACTIVITIES ========= -->
+<section id="emp-4" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A4</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Aktivitas</h3>
+        <span class="badge badge-time">⏱️ 2 menit</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/activities</code> · Menu sidebar: <strong>Aktivitas</strong></p>
+    </div>
+  </div>
+
+  <div class="ui-mock mt-6">
+    <svg viewBox="0 0 900 460" class="w-full block">
+      <rect width="900" height="460" fill="#f7f8fb"/>
+      <!-- Topbar -->
+      <rect x="200" y="0" width="700" height="50" fill="white" stroke="#e2e8f0"/>
+      <text x="218" y="30" fill="#15124a" font-size="14" font-weight="700" font-family="Inter">Aktivitas Proyek</text>
+      <rect x="780" y="13" width="100" height="24" rx="6" fill="#2926b3"/>
+      <text x="830" y="29" text-anchor="middle" fill="white" font-size="11" font-weight="700" font-family="Inter">+ Aktivitas Baru</text>
+
+      <!-- Sidebar (simplified) -->
+      <rect x="0" y="0" width="200" height="460" fill="#15124a"/>
+      <text x="32" y="135" fill="#94a3b8" font-size="11" font-family="Inter">🏠 Dashboard</text>
+      <text x="32" y="155" fill="#94a3b8" font-size="11" font-family="Inter">📅 Presensi</text>
+      <rect x="14" y="168" width="172" height="28" rx="6" fill="rgba(255,255,255,0.15)" stroke="#f59e0b" stroke-width="2"/>
+      <text x="32" y="186" fill="white" font-size="11" font-weight="700" font-family="Inter">📋 Aktivitas</text>
+      <text x="32" y="215" fill="#94a3b8" font-size="11" font-family="Inter">✅ Task Harian</text>
+      <text x="32" y="235" fill="#94a3b8" font-size="11" font-family="Inter">💰 Sales Harian</text>
+
+      <!-- Filter chips -->
+      <rect x="218" y="68" width="80" height="26" rx="13" fill="#2926b3"/>
+      <text x="258" y="85" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">Semua (12)</text>
+      <rect x="305" y="68" width="100" height="26" rx="13" fill="white" stroke="#e2e8f0"/>
+      <text x="355" y="85" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter">Dikerjakan (5)</text>
+      <rect x="412" y="68" width="80" height="26" rx="13" fill="white" stroke="#e2e8f0"/>
+      <text x="452" y="85" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter">Selesai (7)</text>
+      <rect x="499" y="68" width="90" height="26" rx="13" fill="white" stroke="#e2e8f0"/>
+      <text x="544" y="85" text-anchor="middle" fill="#b45309" font-size="10" font-weight="600" font-family="Inter">Terlambat (0)</text>
+
+      <!-- Activity cards -->
+      <rect x="218" y="108" width="666" height="90" rx="10" fill="white" stroke="#e2e8f0"/>
+      <rect x="218" y="108" width="4" height="90" fill="#7c2aed"/>
+      <text x="234" y="130" fill="#2926b3" font-size="9" font-weight="700" letter-spacing="1.5" font-family="Inter">DIKERJAKAN</text>
+      <text x="234" y="148" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Survei lokasi cabang Bekasi</text>
+      <text x="234" y="166" fill="#64748b" font-size="10" font-family="Inter">📅 Target: 18 Mei 2026 (2 hari lagi) · 📎 2 file</text>
+      <rect x="234" y="178" width="280" height="8" rx="4" fill="#e2e8f0"/>
+      <rect x="234" y="178" width="168" height="8" rx="4" fill="#7c2aed"/>
+      <text x="800" y="155" text-anchor="end" fill="#7c2aed" font-size="20" font-weight="900" font-family="Inter">60%</text>
+      <text x="800" y="170" text-anchor="end" fill="#64748b" font-size="9" font-family="Inter">3/5 subtask</text>
+
+      <rect x="218" y="208" width="666" height="90" rx="10" fill="white" stroke="#e2e8f0"/>
+      <rect x="218" y="208" width="4" height="90" fill="#2926b3"/>
+      <text x="234" y="230" fill="#2926b3" font-size="9" font-weight="700" letter-spacing="1.5" font-family="Inter">DIRENCANAKAN</text>
+      <text x="234" y="248" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Follow-up klien PT Maju Bersama</text>
+      <text x="234" y="266" fill="#64748b" font-size="10" font-family="Inter">📅 Target: 17 Mei 2026 · 👤 Jane Doe</text>
+      <rect x="234" y="278" width="280" height="8" rx="4" fill="#e2e8f0"/>
+      <text x="800" y="255" text-anchor="end" fill="#15124a" font-size="20" font-weight="900" font-family="Inter">0%</text>
+      <text x="800" y="270" text-anchor="end" fill="#64748b" font-size="9" font-family="Inter">0/3 subtask</text>
+
+      <rect x="218" y="308" width="666" height="90" rx="10" fill="white" stroke="#e2e8f0"/>
+      <rect x="218" y="308" width="4" height="90" fill="#10b981"/>
+      <text x="234" y="330" fill="#047857" font-size="9" font-weight="700" letter-spacing="1.5" font-family="Inter">SELESAI</text>
+      <text x="234" y="348" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Buat proposal cabang Tangerang</text>
+      <text x="234" y="366" fill="#64748b" font-size="10" font-family="Inter">✓ Selesai 14 Mei 2026 · 📎 5 file · 🔗 1 link</text>
+      <rect x="234" y="378" width="280" height="8" rx="4" fill="#10b981"/>
+      <text x="800" y="355" text-anchor="end" fill="#10b981" font-size="20" font-weight="900" font-family="Inter">100%</text>
+      <text x="800" y="370" text-anchor="end" fill="#64748b" font-size="9" font-family="Inter">5/5 subtask</text>
+    </svg>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-4">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Aktivitas</strong> di sidebar</li>
+        <li>Tunjuk <strong>filter chips</strong> di atas — bisa filter status</li>
+        <li>Klik card aktivitas pertama (yang masih in-progress) → masuk ke detail</li>
+        <li>Di detail: tunjuk <strong>subtask checklist</strong>, klik 1 checkbox → progress naik otomatis</li>
+        <li>Tunjuk tombol <strong>+ Aktivitas Baru</strong> di pojok kanan atas</li>
+      </ol>
+    </div>
+
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Setiap karyawan punya daftar aktivitas yang ditugaskan. Yang menarik: <strong>progress dihitung otomatis dari subtask</strong>. Jadi karyawan tidak perlu input angka manual — cukup centang checklist, sistem yang hitung.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Setiap aktivitas bisa ditempel file (foto, PDF) dan link eksternal. Kalau melewati target tanpa selesai, otomatis di-tag <em>Terlambat</em> jam 6 pagi keesokan harinya."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP A5: DAILY TASKS ========= -->
+<section id="emp-5" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A5</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Task Harian</h3>
+        <span class="badge badge-time">⏱️ 1 menit</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/tasks/daily</code> · Menu sidebar: <strong>Task Harian</strong></p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-[1fr_320px] gap-6 mt-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Task Harian</strong> di sidebar</li>
+        <li>Klik <strong>+ Tambah Task</strong>, isi: "Email 3 klien follow-up"</li>
+        <li>Klik checkbox di sebelah task → centang, garis lewatkan</li>
+        <li>Tunjuk slot file/link attachment di setiap task</li>
+      </ol>
+
+      <h4 class="font-bold text-brand-900 mt-5">Beda dengan Aktivitas:</h4>
+      <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+        <div class="p-3 rounded-lg bg-brand-50 border border-brand-100">
+          <div class="font-bold text-brand-900">Aktivitas</div>
+          <div class="text-xs text-slate-600">Lintas hari, ada deadline, ada assignee, persisten</div>
+        </div>
+        <div class="p-3 rounded-lg bg-accent-50 border border-accent-200">
+          <div class="font-bold text-accent-800">Task Harian</div>
+          <div class="text-xs text-slate-600">Per hari, kosong besok pagi, hanya pribadi</div>
+        </div>
+      </div>
+
+      <div class="talking-box p-4 rounded-xl mt-5">
+        <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+        <p class="mt-2 text-sm text-slate-800">
+          "Task Harian adalah <strong>to-do list pribadi</strong> yang renew kosong setiap pagi. Cocok untuk hal-hal kecil yang tidak perlu dilacak lintas hari. Datanya tetap tersimpan untuk audit, tapi tidak muncul di tampilan besok."
+        </p>
+      </div>
+    </div>
+
+    <div class="ui-mock">
+      <svg viewBox="0 0 320 480" class="w-full block">
+        <rect width="320" height="480" fill="white"/>
+        <rect width="320" height="60" fill="#2926b3"/>
+        <text x="20" y="38" fill="white" font-size="14" font-weight="700" font-family="Inter">Task Harian</text>
+        <text x="20" y="52" fill="white" opacity="0.7" font-size="10" font-family="Inter">Senin, 16 Mei 2026</text>
+
+        <rect x="15" y="75" width="290" height="34" rx="8" fill="#eef0ff"/>
+        <text x="25" y="96" fill="#2926b3" font-size="11" font-weight="700" font-family="Inter">+ Tambah task baru...</text>
+
+        <rect x="15" y="120" width="290" height="50" rx="8" fill="#f7f8fb"/>
+        <rect x="25" y="135" width="16" height="16" rx="3" fill="#10b981"/>
+        <text x="33" y="147" text-anchor="middle" fill="white" font-size="11" font-weight="900">✓</text>
+        <text x="50" y="148" fill="#64748b" font-size="12" font-family="Inter" text-decoration="line-through">Cek email pagi</text>
+        <text x="50" y="161" fill="#94a3b8" font-size="9" font-family="Inter">08:15 · selesai</text>
+
+        <rect x="15" y="180" width="290" height="50" rx="8" fill="#f7f8fb"/>
+        <rect x="25" y="195" width="16" height="16" rx="3" fill="#10b981"/>
+        <text x="33" y="207" text-anchor="middle" fill="white" font-size="11" font-weight="900">✓</text>
+        <text x="50" y="208" fill="#64748b" font-size="12" font-family="Inter" text-decoration="line-through">Setup meeting room</text>
+        <text x="50" y="221" fill="#94a3b8" font-size="9" font-family="Inter">08:40 · selesai</text>
+
+        <rect x="15" y="240" width="290" height="50" rx="8" fill="white" stroke="#dde2ff"/>
+        <rect x="25" y="255" width="16" height="16" rx="3" fill="white" stroke="#cbd5e1"/>
+        <text x="50" y="268" fill="#15124a" font-size="12" font-weight="600" font-family="Inter">Email 3 klien follow-up</text>
+        <text x="50" y="281" fill="#94a3b8" font-size="9" font-family="Inter">📎 1 file lampiran</text>
+
+        <rect x="15" y="300" width="290" height="50" rx="8" fill="white" stroke="#dde2ff"/>
+        <rect x="25" y="315" width="16" height="16" rx="3" fill="white" stroke="#cbd5e1"/>
+        <text x="50" y="328" fill="#15124a" font-size="12" font-weight="600" font-family="Inter">Laporan harian ke supervisor</text>
+
+        <rect x="15" y="360" width="290" height="50" rx="8" fill="white" stroke="#dde2ff"/>
+        <rect x="25" y="375" width="16" height="16" rx="3" fill="white" stroke="#cbd5e1"/>
+        <text x="50" y="388" fill="#15124a" font-size="12" font-weight="600" font-family="Inter">Update progress aktivitas Bekasi</text>
+
+        <text x="160" y="445" text-anchor="middle" fill="#64748b" font-size="11" font-family="Inter">Progress hari ini: 2 / 5 selesai</text>
+        <rect x="60" y="455" width="200" height="6" rx="3" fill="#e2e8f0"/>
+        <rect x="60" y="455" width="80" height="6" rx="3" fill="#7c2aed"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP A6: SALES HARIAN ========= -->
+<section id="emp-6" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A6</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Sales Harian (Input)</h3>
+        <span class="badge badge-time">⏱️ 1 menit</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/sales/daily</code> · Menu sidebar: <strong>Sales Harian</strong></p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Sales Harian</strong> di sidebar</li>
+        <li>Lihat target hari ini di banner atas: <strong>Rp 2.272.727</strong></li>
+        <li>Isi field <strong>Nilai Penjualan</strong>: Rp 3.500.000</li>
+        <li>Isi <strong>KPI</strong>: visit_count = 4, calls = 12</li>
+        <li>Tambah <strong>catatan</strong>: "Klien Cabang A sign kontrak 6 bulan"</li>
+        <li>Klik <strong>Simpan</strong></li>
+      </ol>
+
+      <div class="talking-box p-4 rounded-xl mt-5">
+        <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+        <p class="mt-2 text-sm text-slate-800">
+          "Untuk tim sales, ada target bulanan yang otomatis di-breakdown menjadi target harian. Karyawan input penjualan + KPI per hari. Plus catatan kualitatif kalau ada hal penting.
+        </p>
+        <p class="mt-2 text-sm text-slate-800">
+          Dashboard akan langsung update — progress vs target bulanan terlihat real-time."
+        </p>
+      </div>
+    </div>
+
+    <div class="ui-mock">
+      <svg viewBox="0 0 320 450" class="w-full block">
+        <rect width="320" height="450" fill="white"/>
+        <rect width="320" height="80" fill="url(#bg3)"/>
+        <defs><linearGradient id="bg3" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7c2aed"/><stop offset="100%" stop-color="#2926b3"/></linearGradient></defs>
+        <text x="20" y="28" fill="white" opacity="0.85" font-size="10" font-family="Inter">TARGET HARI INI</text>
+        <text x="20" y="55" fill="white" font-size="20" font-weight="800" font-family="Inter">Rp 2.272.727</text>
+        <text x="20" y="72" fill="white" opacity="0.85" font-size="10" font-family="Inter">📅 Senin, 16 Mei · 22 hari kerja</text>
+
+        <text x="20" y="105" fill="#15124a" font-size="12" font-weight="700" font-family="Inter">Nilai Penjualan</text>
+        <rect x="20" y="115" width="280" height="46" rx="8" fill="#f7f8fb" stroke="#dde2ff"/>
+        <text x="32" y="142" fill="#15124a" font-size="18" font-weight="800" font-family="Inter">Rp 3.500.000</text>
+
+        <text x="20" y="180" fill="#15124a" font-size="12" font-weight="700" font-family="Inter">KPI Hari Ini</text>
+
+        <rect x="20" y="190" width="135" height="60" rx="8" fill="#f7f8fb" stroke="#dde2ff"/>
+        <text x="30" y="208" fill="#64748b" font-size="9" font-family="Inter">VISIT_COUNT</text>
+        <text x="30" y="232" fill="#15124a" font-size="20" font-weight="800" font-family="Inter">4</text>
+        <text x="100" y="232" fill="#7c2aed" font-size="9" font-family="Inter">/ 10 target</text>
+
+        <rect x="165" y="190" width="135" height="60" rx="8" fill="#f7f8fb" stroke="#dde2ff"/>
+        <text x="175" y="208" fill="#64748b" font-size="9" font-family="Inter">CALLS</text>
+        <text x="175" y="232" fill="#15124a" font-size="20" font-weight="800" font-family="Inter">12</text>
+        <text x="220" y="232" fill="#7c2aed" font-size="9" font-family="Inter">/ 20 target</text>
+
+        <text x="20" y="275" fill="#15124a" font-size="12" font-weight="700" font-family="Inter">Catatan (opsional)</text>
+        <rect x="20" y="285" width="280" height="60" rx="8" fill="#f7f8fb" stroke="#dde2ff"/>
+        <text x="32" y="305" fill="#64748b" font-size="10" font-family="Inter">Klien Cabang A sign kontrak</text>
+        <text x="32" y="320" fill="#64748b" font-size="10" font-family="Inter">6 bulan...</text>
+
+        <rect x="20" y="370" width="280" height="46" rx="10" fill="#2926b3"/>
+        <text x="160" y="398" text-anchor="middle" fill="white" font-size="13" font-weight="800" font-family="Inter">✓ Simpan</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP A7: BREAK ========= -->
+<section id="emp-7" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A7</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Break-in / Break-out (Istirahat)</h3>
+        <span class="badge badge-time">⏱️ 30 detik</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">Tombol di menu <strong>Presensi</strong> (muncul setelah check-in)</p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-3 gap-4">
+    <div class="p-5 rounded-xl bg-white border-l-4 border-amber-400 shadow">
+      <div class="text-3xl">☕</div>
+      <h4 class="font-bold mt-2">Klik "Break-in"</h4>
+      <p class="text-sm text-slate-600 mt-1">Status berubah ke <strong>On Break</strong>. Timer mulai jalan.</p>
+    </div>
+    <div class="p-5 rounded-xl bg-white border-l-4 border-amber-400 shadow">
+      <div class="text-3xl">⏰</div>
+      <h4 class="font-bold mt-2">Maksimal 60 menit</h4>
+      <p class="text-sm text-slate-600 mt-1">Kalau lebih, selisihnya dicatat sebagai <strong>overbreak</strong>.</p>
+    </div>
+    <div class="p-5 rounded-xl bg-white border-l-4 border-green-400 shadow">
+      <div class="text-3xl">✓</div>
+      <h4 class="font-bold mt-2">Klik "Break-out"</h4>
+      <p class="text-sm text-slate-600 mt-1">Status balik ke <strong>Present</strong>, durasi break dihitung otomatis.</p>
+    </div>
+  </div>
+
+  <div class="mt-5 talking-box p-4 rounded-xl">
+    <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+    <p class="mt-2 text-sm text-slate-800">
+      "Untuk istirahat siang, karyawan tap <em>Break-in</em>. Sistem catat jamnya. Pas balik, tap <em>Break-out</em>. Kalau karyawan lupa <em>Break-out</em>, ada cron job yang otomatis menutupnya jam 4 sore — jadi data selalu konsisten."
+    </p>
+  </div>
+</section>
+
+<!-- ========= STEP A8: PENGAJUAN ========= -->
+<section id="emp-8" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A8</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Pengajuan (Sakit / Izin / Koreksi)</h3>
+        <span class="badge badge-time">⏱️ 1.5 menit</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/requests/create</code> · Menu sidebar: <strong>Pengajuan</strong></p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Pengajuan</strong> di sidebar</li>
+        <li>Klik tombol <strong>+ Buat Pengajuan</strong></li>
+        <li>Pilih <strong>Tipe</strong>: Sakit / Izin-Cuti / Koreksi Presensi</li>
+        <li>Pilih <strong>Tanggal</strong> (rentang 7 hari lalu — 30 hari ke depan)</li>
+        <li>Isi <strong>Alasan</strong> (textarea)</li>
+        <li>Upload <strong>file lampiran</strong> (foto resep dokter, dll) — wajib</li>
+        <li>Klik <strong>Submit</strong> → status <em>Pending</em>, tunggu approval</li>
+      </ol>
+
+      <div class="mt-5 p-4 rounded-xl bg-brand-gradient-soft border border-brand-100">
+        <div class="text-xs font-semibold uppercase tracking-widest text-brand-700">3 Tipe Pengajuan</div>
+        <div class="mt-2 grid grid-cols-3 gap-2 text-xs">
+          <div class="p-2 rounded bg-white border border-slate-200 text-center">
+            <div class="font-bold text-brand-900">Sakit</div>
+            <div class="text-slate-500">+ surat dokter</div>
+          </div>
+          <div class="p-2 rounded bg-white border border-slate-200 text-center">
+            <div class="font-bold text-accent-800">Izin/Cuti</div>
+            <div class="text-slate-500">+ alasan</div>
+          </div>
+          <div class="p-2 rounded bg-white border border-slate-200 text-center">
+            <div class="font-bold text-amber-700">Koreksi</div>
+            <div class="text-slate-500">+ jam koreksi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="talking-box p-4 rounded-xl">
+        <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+        <p class="mt-2 text-sm text-slate-800">
+          "Kalau karyawan sakit, tidak bisa check-in, atau ada koreksi jam — semua lewat menu Pengajuan. Pilih tipe, lampirkan bukti, submit.
+        </p>
+        <p class="mt-2 text-sm text-slate-800">
+          Notifikasi otomatis ke supervisor. Setelah di-approve, data presensi otomatis ter-update — tidak perlu admin input manual."
+        </p>
+      </div>
+
+      <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="text-xs font-semibold uppercase tracking-widest text-slate-500">Alur Selanjutnya</div>
+        <ol class="mt-2 text-sm text-slate-700 space-y-1 list-decimal list-inside">
+          <li>Karyawan submit → status <em>Pending</em></li>
+          <li>Supervisor / Admin Proyek dapat notifikasi</li>
+          <li>Supervisor review → Approve / Reject</li>
+          <li>Karyawan dapat notifikasi balasan</li>
+          <li>Data presensi otomatis ter-update</li>
+        </ol>
+        <p class="mt-2 text-xs text-slate-500">(Flow approval akan didemokan di Part B)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP A9: NOTIFIKASI ========= -->
+<section id="emp-9" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A9</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Notifikasi (Lonceng di Topbar)</h3>
+        <span class="badge badge-time">⏱️ 30 detik</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/notifications</code> · Klik ikon 🔔 di pojok kanan atas</p>
+    </div>
+  </div>
+
+  <div class="mt-6 talking-box p-4 rounded-xl">
+    <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+    <p class="mt-2 text-sm text-slate-800">
+      "Setiap perubahan penting masuk ke pusat notifikasi: pengajuan di-approve/reject, reminder check-out jam 5 sore, atau aktivitas yang di-assign ke saya. Bisa mark-as-read individual atau semua sekaligus."
+    </p>
+  </div>
+
+  <ul class="mt-4 text-sm text-slate-700 space-y-2 list-disc list-inside">
+    <li>Badge merah di lonceng = jumlah notif belum dibaca</li>
+    <li>Klik notif → langsung ke halaman terkait</li>
+    <li>Tombol <strong>Tandai semua dibaca</strong> di kanan atas list</li>
+  </ul>
+</section>
+
+<!-- ========= STEP A10: CHECK-OUT ========= -->
+<section id="emp-10" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A10</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Check-out (Pulang)</h3>
+        <span class="badge badge-time">⏱️ 30 detik</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/attendance/check-out</code></p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Presensi</strong></li>
+        <li>Tampilan: tombol berubah menjadi <strong>Check-out</strong></li>
+        <li>Ambil selfie out</li>
+        <li>Klik <strong>✓ KONFIRMASI CHECK-OUT</strong></li>
+        <li>Lihat ringkasan: total jam kerja, break duration, dll</li>
+      </ol>
+    </div>
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Flow sama dengan check-in — selfie + lokasi + tombol konfirmasi. Setelah check-out, sistem otomatis hitung total jam kerja: dari check-in dikurangi durasi break.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Kalau karyawan lupa check-out, jam 5:30, 6:30, dan 7:30 sore ada reminder otomatis. Kalau benar-benar lupa, supervisor bisa lihat & tindaklanjuti besoknya."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP A11: PROFIL & LOGOUT ========= -->
+<section id="emp-11" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-brand-gradient text-white flex items-center justify-center font-black text-2xl shadow-lg">A11</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Edit Profil &amp; Logout</h3>
+        <span class="badge badge-time">⏱️ 30 detik</span>
+        <span class="badge badge-emp">Karyawan</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">Klik <strong>avatar/inisial</strong> di pojok kanan atas → dropdown menu</p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Dropdown Menu Profil</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik <strong>"Profil Saya"</strong> → edit nama, telepon, NIK, avatar</li>
+        <li>Section <strong>Ubah Password</strong> — pakai komponen show/hide</li>
+        <li>Switch Project (kalau anggota di multiple project) — dari sidebar atas</li>
+        <li>Klik <strong>"Keluar"</strong> untuk logout</li>
+      </ol>
+    </div>
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Karyawan bisa update data pribadi sendiri — tidak perlu lewat admin. Termasuk upload foto profil. Plus ubah password kapan saja.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Demikian flow karyawan dari pagi sampai pulang. Sekarang mari kita lihat dari sudut pandang <strong>Supervisor</strong>."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== PART B: SUPERVISOR =================== -->
+<section class="bg-accent-50 py-12 page-break">
+  <div class="max-w-5xl mx-auto px-6 text-center">
+    <span class="badge badge-sup">PART B</span>
+    <h2 class="text-4xl md:text-5xl font-black mt-3 text-brand-950">Demo as Supervisor</h2>
+    <p class="mt-3 text-slate-700 max-w-2xl mx-auto">Persona: <strong>Pak Budi</strong>, supervisor lapangan. Pegang kuasa approval & monitoring tim di Project ini.</p>
+    <div class="mt-4 flex justify-center gap-3 text-xs">
+      <span class="badge badge-time">⏱️ 7 menit total</span>
+      <span class="badge badge-screen">📱 5 layar</span>
+    </div>
+    <div class="mt-6 p-4 rounded-xl bg-white border border-accent-200 max-w-lg mx-auto text-left">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Tips Transisi</div>
+      <p class="mt-1 text-sm text-slate-700">
+        Logout dari akun Jane → login ulang sebagai <code>budi@movadone.test</code>. Atau gunakan <strong>browser kedua / window incognito</strong> biar tidak perlu logout.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP B1: DASHBOARD MANAGER ========= -->
+<section id="sup-1" class="max-w-5xl mx-auto px-6 py-12 step-card">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-accent-gradient bg-accent-600 text-white flex items-center justify-center font-black text-2xl shadow-lg">B1</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Dashboard Manager</h3>
+        <span class="badge badge-time">⏱️ 1.5 menit</span>
+        <span class="badge badge-sup">Supervisor</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/dashboard</code> — sama route, beda tampilan</p>
+    </div>
+  </div>
+
+  <div class="ui-mock mt-6">
+    <svg viewBox="0 0 900 420" class="w-full block">
+      <rect width="900" height="420" fill="#f7f8fb"/>
+      <rect x="200" y="0" width="700" height="50" fill="white" stroke="#e2e8f0"/>
+      <text x="218" y="30" fill="#15124a" font-size="14" font-weight="700" font-family="Inter">Dashboard — Cabang Jakarta</text>
+
+      <!-- Alert banner -->
+      <rect x="218" y="68" width="666" height="50" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+      <text x="234" y="92" fill="#b45309" font-size="13" font-weight="700" font-family="Inter">⚠️ 3 pengajuan menunggu persetujuan</text>
+      <text x="234" y="108" fill="#92400e" font-size="10" font-family="Inter">Klik untuk review →</text>
+      <rect x="780" y="80" width="90" height="26" rx="13" fill="#f59e0b"/>
+      <text x="825" y="97" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="Inter">Review →</text>
+
+      <!-- KPI cards -->
+      <rect x="218" y="135" width="160" height="80" rx="10" fill="white" stroke="#e2e8f0"/>
+      <text x="232" y="155" fill="#64748b" font-size="9" font-family="Inter">ANGGOTA TIM</text>
+      <text x="232" y="183" fill="#15124a" font-size="22" font-weight="800" font-family="Inter">12</text>
+      <text x="232" y="200" fill="#64748b" font-size="10" font-family="Inter">karyawan aktif</text>
+
+      <rect x="388" y="135" width="160" height="80" rx="10" fill="white" stroke="#e2e8f0"/>
+      <text x="402" y="155" fill="#64748b" font-size="9" font-family="Inter">HADIR HARI INI</text>
+      <text x="402" y="183" fill="#047857" font-size="22" font-weight="800" font-family="Inter">10 / 12</text>
+      <text x="402" y="200" fill="#64748b" font-size="10" font-family="Inter">83% kehadiran</text>
+
+      <rect x="558" y="135" width="160" height="80" rx="10" fill="white" stroke="#e2e8f0"/>
+      <text x="572" y="155" fill="#64748b" font-size="9" font-family="Inter">SEDANG ISTIRAHAT</text>
+      <text x="572" y="183" fill="#b45309" font-size="22" font-weight="800" font-family="Inter">2</text>
+      <text x="572" y="200" fill="#64748b" font-size="10" font-family="Inter">break aktif</text>
+
+      <rect x="728" y="135" width="160" height="80" rx="10" fill="white" stroke="#e2e8f0"/>
+      <text x="742" y="155" fill="#64748b" font-size="9" font-family="Inter">AVG PROGRESS</text>
+      <text x="742" y="183" fill="#7c2aed" font-size="22" font-weight="800" font-family="Inter">68%</text>
+      <text x="742" y="200" fill="#64748b" font-size="10" font-family="Inter">target bulan</text>
+
+      <!-- Activity table header -->
+      <text x="218" y="245" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Aktivitas Tim Hari Ini</text>
+
+      <rect x="218" y="255" width="666" height="34" fill="#eef0ff"/>
+      <text x="232" y="276" fill="#2926b3" font-size="10" font-weight="700" font-family="Inter">NAMA</text>
+      <text x="380" y="276" fill="#2926b3" font-size="10" font-weight="700" font-family="Inter">CHECK-IN</text>
+      <text x="500" y="276" fill="#2926b3" font-size="10" font-weight="700" font-family="Inter">CHECK-OUT</text>
+      <text x="620" y="276" fill="#2926b3" font-size="10" font-weight="700" font-family="Inter">JAM KERJA</text>
+      <text x="760" y="276" fill="#2926b3" font-size="10" font-weight="700" font-family="Inter">STATUS</text>
+
+      <rect x="218" y="289" width="666" height="32" fill="white"/>
+      <circle cx="240" cy="305" r="9" fill="#7c2aed"/>
+      <text x="240" y="309" text-anchor="middle" fill="white" font-size="8" font-weight="700">JD</text>
+      <text x="258" y="309" fill="#15124a" font-size="11" font-family="Inter">Jane Doe</text>
+      <text x="380" y="309" fill="#15124a" font-size="11" font-family="Inter">08:00</text>
+      <text x="500" y="309" fill="#94a3b8" font-size="11" font-family="Inter">—</text>
+      <text x="620" y="309" fill="#15124a" font-size="11" font-family="Inter">5j 30m</text>
+      <rect x="760" y="297" width="64" height="20" rx="10" fill="#d1fae5"/>
+      <text x="792" y="311" text-anchor="middle" fill="#047857" font-size="9" font-weight="700">PRESENT</text>
+
+      <rect x="218" y="321" width="666" height="32" fill="#f7f8fb"/>
+      <circle cx="240" cy="337" r="9" fill="#2926b3"/>
+      <text x="240" y="341" text-anchor="middle" fill="white" font-size="8" font-weight="700">RD</text>
+      <text x="258" y="341" fill="#15124a" font-size="11" font-family="Inter">Rudi Hartono</text>
+      <text x="380" y="341" fill="#94a3b8" font-size="11" font-family="Inter">—</text>
+      <text x="500" y="341" fill="#94a3b8" font-size="11" font-family="Inter">—</text>
+      <text x="620" y="341" fill="#94a3b8" font-size="11" font-family="Inter">—</text>
+      <rect x="760" y="329" width="64" height="20" rx="10" fill="#dbeafe"/>
+      <text x="792" y="343" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="700">SICK</text>
+
+      <rect x="218" y="353" width="666" height="32" fill="white"/>
+      <circle cx="240" cy="369" r="9" fill="#10b981"/>
+      <text x="240" y="373" text-anchor="middle" fill="white" font-size="8" font-weight="700">AM</text>
+      <text x="258" y="373" fill="#15124a" font-size="11" font-family="Inter">Andi Maulana</text>
+      <text x="380" y="373" fill="#15124a" font-size="11" font-family="Inter">07:55</text>
+      <text x="500" y="373" fill="#94a3b8" font-size="11" font-family="Inter">—</text>
+      <text x="620" y="373" fill="#15124a" font-size="11" font-family="Inter">5j 35m</text>
+      <rect x="760" y="361" width="64" height="20" rx="10" fill="#fef3c7"/>
+      <text x="792" y="375" text-anchor="middle" fill="#b45309" font-size="9" font-weight="700">ON BREAK</text>
+
+      <!-- Sidebar -->
+      <rect x="0" y="0" width="200" height="420" fill="#15124a"/>
+      <text x="20" y="35" fill="white" font-size="11" font-weight="700" letter-spacing="2" font-family="Inter">MOVAD ONE</text>
+      <text x="32" y="125" fill="#94a3b8" font-size="11" font-family="Inter">🏠 Dashboard</text>
+      <text x="32" y="145" fill="#94a3b8" font-size="11" font-family="Inter">📅 Presensi</text>
+      <text x="32" y="165" fill="#94a3b8" font-size="11" font-family="Inter">📋 Aktivitas</text>
+      <text x="32" y="185" fill="#94a3b8" font-size="11" font-family="Inter">📥 Pengajuan</text>
+      <text x="20" y="225" fill="#7c2aed" font-size="9" font-weight="700" letter-spacing="2" font-family="Inter">MANAJER</text>
+      <text x="32" y="245" fill="#94a3b8" font-size="11" font-family="Inter">👥 Tim Saya</text>
+      <text x="32" y="265" fill="#94a3b8" font-size="11" font-family="Inter">📥 Pengajuan Tim</text>
+      <text x="32" y="295" fill="#94a3b8" font-size="11" font-family="Inter">🏷️ Target Karyawan</text>
+    </svg>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-4">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik / Disorot</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Setelah login, supervisor langsung lihat <strong>Dashboard yang berbeda</strong></li>
+        <li>Tunjuk <strong>banner kuning</strong> di atas — "3 pengajuan menunggu"</li>
+        <li>Tunjuk 4 KPI cards: tim, kehadiran, break, progress</li>
+        <li>Tunjuk <strong>tabel real-time</strong>: siapa sudah check-in, sedang break, sakit, dll</li>
+        <li>Tunjuk <strong>section sidebar tambahan "MANAJER"</strong> yang tidak muncul untuk karyawan</li>
+      </ol>
+    </div>
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Begitu Pak Budi login, dashboard berubah total. Bukan lagi 'sudah check-in?' tapi <strong>'bagaimana keadaan tim hari ini?'</strong>. Real-time, langsung kelihatan siapa hadir, siapa istirahat, siapa sakit.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Plus banner kuning di atas — call-to-action otomatis kalau ada pengajuan menunggu. Tidak perlu cari-cari menu."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP B2: APPROVAL ========= -->
+<section id="sup-2" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-accent-600 text-white flex items-center justify-center font-black text-2xl shadow-lg">B2</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Approve Pengajuan</h3>
+        <span class="badge badge-time">⏱️ 2 menit</span>
+        <span class="badge badge-sup">Supervisor</span>
+        <span class="badge bg-amber-100 text-amber-800">HIGHLIGHT</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/requests?status=pending</code> · Menu: <strong>Pengajuan</strong></p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik <strong>banner kuning</strong> di dashboard atau menu <strong>Pengajuan</strong></li>
+        <li>Filter status aktif: <strong>Menunggu</strong> (3 item)</li>
+        <li>Klik pengajuan Rudi (type: Sakit)</li>
+        <li>Review: alasan, tanggal, lampiran (foto resep)</li>
+        <li>Tulis catatan: "Get well soon" (opsional)</li>
+        <li>Klik <strong>✓ Setujui</strong> (atau ✗ Tolak)</li>
+        <li>Notifikasi otomatis ke Rudi, status berubah</li>
+      </ol>
+
+      <div class="mt-5 p-4 rounded-xl bg-rose-50 border border-rose-200">
+        <div class="text-xs font-semibold uppercase tracking-widest text-rose-700">PENTING</div>
+        <p class="mt-1 text-sm text-slate-700">
+          Setelah Approve/Reject, status pengajuan <strong>tidak bisa diubah lagi</strong>. Kalau salah, karyawan submit baru.
+        </p>
+      </div>
+    </div>
+
+    <div class="ui-mock">
+      <svg viewBox="0 0 360 470" class="w-full block">
+        <rect width="360" height="470" fill="white"/>
+        <rect width="360" height="60" fill="#15124a"/>
+        <text x="20" y="38" fill="white" font-size="13" font-weight="700" font-family="Inter">Detail Pengajuan</text>
+
+        <circle cx="40" cy="100" r="22" fill="#2926b3"/>
+        <text x="40" y="106" text-anchor="middle" fill="white" font-size="14" font-weight="700">RD</text>
+        <text x="75" y="98" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">Rudi Hartono</text>
+        <text x="75" y="112" fill="#64748b" font-size="10" font-family="Inter">Karyawan · Cabang Jakarta</text>
+
+        <rect x="20" y="135" width="60" height="22" rx="11" fill="#dbeafe"/>
+        <text x="50" y="150" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="700">SAKIT</text>
+
+        <rect x="85" y="135" width="80" height="22" rx="11" fill="#fef3c7"/>
+        <text x="125" y="150" text-anchor="middle" fill="#b45309" font-size="10" font-weight="700">PENDING</text>
+
+        <text x="20" y="180" fill="#64748b" font-size="10" font-family="Inter">Tanggal</text>
+        <text x="20" y="197" fill="#15124a" font-size="13" font-weight="700" font-family="Inter">17 Mei 2026</text>
+
+        <text x="20" y="225" fill="#64748b" font-size="10" font-family="Inter">Alasan</text>
+        <text x="20" y="243" fill="#15124a" font-size="11" font-family="Inter">Sakit gigi parah, harus ke dokter</text>
+        <text x="20" y="257" fill="#15124a" font-size="11" font-family="Inter">untuk cabut gigi.</text>
+
+        <text x="20" y="285" fill="#64748b" font-size="10" font-family="Inter">Lampiran</text>
+        <rect x="20" y="295" width="80" height="80" rx="8" fill="#eef0ff"/>
+        <text x="60" y="338" text-anchor="middle" font-size="22">📷</text>
+        <text x="60" y="358" text-anchor="middle" fill="#64748b" font-size="8" font-family="Inter">resep.jpg</text>
+
+        <text x="20" y="395" fill="#15124a" font-size="11" font-weight="700" font-family="Inter">Catatan Reviewer (opsional)</text>
+        <rect x="20" y="402" width="320" height="32" rx="6" fill="#f7f8fb" stroke="#e2e8f0"/>
+        <text x="30" y="423" fill="#94a3b8" font-size="10" font-family="Inter">Get well soon...</text>
+
+        <rect x="20" y="445" width="155" height="20" rx="6" fill="#dc2626"/>
+        <text x="98" y="459" text-anchor="middle" fill="white" font-size="11" font-weight="700">✗ Tolak</text>
+        <rect x="185" y="445" width="155" height="20" rx="6" fill="#10b981"/>
+        <text x="263" y="459" text-anchor="middle" fill="white" font-size="11" font-weight="700">✓ Setujui</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="mt-5 talking-box p-4 rounded-xl">
+    <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+    <p class="mt-2 text-sm text-slate-800">
+      "Approval cuma 3 klik. Lihat alasan, lihat lampiran, putuskan. Yang penting: <strong>data presensi Rudi otomatis ter-update</strong>. Tanggal 17 Mei langsung tercatat sebagai 'Sakit' — tidak perlu admin input manual."
+    </p>
+  </div>
+</section>
+
+<!-- ========= STEP B3: SALES TARGET ========= -->
+<section id="sup-3" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-accent-600 text-white flex items-center justify-center font-black text-2xl shadow-lg">B3</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Target Karyawan</h3>
+        <span class="badge badge-time">⏱️ 2 menit</span>
+        <span class="badge badge-sup">Supervisor</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/sales/targets</code> · Menu sidebar: <strong>Target Karyawan</strong></p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Target Karyawan</strong> (section Manajer)</li>
+        <li>Pilih bulan: <strong>Mei 2026</strong></li>
+        <li>Klik <strong>+ Target Baru</strong> untuk Jane Doe</li>
+        <li>Isi <strong>Monthly Target</strong>: Rp 50.000.000</li>
+        <li>Isi <strong>Working Days</strong>: 22</li>
+        <li>Tambah <strong>KPI definitions</strong>: visit_count (target 10), calls (20)</li>
+        <li>Klik <strong>Generate Breakdown</strong> → sistem hitung target harian</li>
+        <li>Review, lalu klik <strong>Publish</strong> → target aktif</li>
+      </ol>
+
+      <div class="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200">
+        <div class="text-xs font-semibold uppercase tracking-widest text-amber-700">Status Workflow</div>
+        <div class="mt-2 flex items-center gap-2 text-xs">
+          <span class="badge bg-slate-200 text-slate-700">DRAFT</span>
+          <span>→</span>
+          <span class="badge bg-blue-100 text-blue-700">BREAKDOWN</span>
+          <span>→</span>
+          <span class="badge badge-screen">PUBLISHED</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-600">Setelah Published, target <strong>tidak bisa diubah</strong>. Mau revisi → buat versi baru.</p>
+      </div>
+    </div>
+
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Target sales ditetapkan <strong>per individu, per bulan</strong>. Misal Jane targetnya Rp 50jt sebulan, dibagi 22 hari kerja = target harian Rp 2.27jt.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Selain target rupiah, ada KPI tambahan yang bisa kita atur fleksibel — misal jumlah visit klien, jumlah panggilan. Karyawan input harian, sistem otomatis bandingkan dengan target."
+      </p>
+      <p class="mt-3 text-sm text-slate-800">
+        "Total target tim = sum semua target individu. Tidak ada angka 'target tim' terpisah — selalu agregasi. Ini bikin akuntabilitas lebih jelas."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP B4: TIM SAYA ========= -->
+<section id="sup-4" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-accent-600 text-white flex items-center justify-center font-black text-2xl shadow-lg">B4</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Tim Saya (Manager Vertikal)</h3>
+        <span class="badge badge-time">⏱️ 1 menit</span>
+        <span class="badge badge-sup">Manager</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/me/team</code> · Menu sidebar: <strong>Tim Saya</strong></p>
+    </div>
+  </div>
+
+  <div class="mt-6 talking-box p-4 rounded-xl">
+    <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+    <p class="mt-2 text-sm text-slate-800">
+      "Penting: ada <strong>dua jalur approval</strong> di MovadOne. Tadi kita lihat jalur Project — supervisor di project tertentu yang approve. Sekarang ada jalur kedua: <strong>Manager vertikal</strong>.
+    </p>
+    <p class="mt-2 text-sm text-slate-800">
+      Misal Pak Budi adalah <em>atasan langsung</em> Jane dan Rudi — meski mereka kerja di project berbeda, Pak Budi tetap bisa monitor mereka semua dari satu tempat di menu 'Tim Saya'. Approval pengajuan juga bisa lewat sini."
+    </p>
+  </div>
+
+  <ul class="mt-5 text-sm text-slate-700 space-y-2 list-disc list-inside">
+    <li><strong>Tim Saya</strong> = summary kehadiran semua direct reports lintas project</li>
+    <li><strong>Pengajuan Tim</strong> = antrian approval khusus dari direct reports</li>
+    <li>Hubungan manager-reports di-set oleh Super Admin via <code>users.manager_id</code></li>
+  </ul>
+</section>
+
+<!-- ========= STEP B5: SALES DASHBOARD TIM ========= -->
+<section id="sup-5" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-accent-600 text-white flex items-center justify-center font-black text-2xl shadow-lg">B5</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Sales Dashboard (View Tim)</h3>
+        <span class="badge badge-time">⏱️ 30 detik</span>
+        <span class="badge badge-sup">Supervisor</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/sales/dashboard</code></p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Disorot</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Sales Dashboard</strong></li>
+        <li>Toggle view: <strong>Personal</strong> vs <strong>Tim</strong></li>
+        <li>Tunjuk total tim = sum semua individu</li>
+        <li>Tunjuk ranking karyawan: siapa di depan, siapa tertinggal</li>
+        <li>Grafik bar harian bulan ini</li>
+      </ol>
+    </div>
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Supervisor bisa toggle view dari personal ke tim. Lihat performa kolektif, identifikasi siapa yang butuh coaching. Semua dari satu layar, tanpa export Excel."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== PART C: SUPER ADMIN =================== -->
+<section class="bg-slate-900 py-12 page-break text-white">
+  <div class="max-w-5xl mx-auto px-6 text-center">
+    <span class="badge badge-adm">PART C</span>
+    <h2 class="text-4xl md:text-5xl font-black mt-3 text-white">Demo as Super Admin</h2>
+    <p class="mt-3 text-white/80 max-w-2xl mx-auto">Persona: <strong>Admin IT</strong>. Akses penuh, atur proyek &amp; user. Hanya disinggung 5 menit — fokus ke kemampuan ekspansi.</p>
+    <div class="mt-4 flex justify-center gap-3 text-xs">
+      <span class="badge badge-time">⏱️ 5 menit total</span>
+      <span class="badge badge-screen">📱 4 layar</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP C1: ADMIN DASHBOARD ========= -->
+<section id="adm-1" class="max-w-5xl mx-auto px-6 py-12 step-card">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-2xl shadow-lg">C1</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Admin Dashboard</h3>
+        <span class="badge badge-time">⏱️ 1 menit</span>
+        <span class="badge badge-adm">Super Admin</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/admin/dashboard</code> · Menu sidebar: section "SUPER ADMIN"</p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Disorot</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Login sebagai super admin → sidebar muncul section <strong>"SUPER ADMIN"</strong></li>
+        <li>Tunjuk <strong>KPI global</strong>: total user, project aktif, hadir hari ini, jam kerja minggu ini</li>
+        <li>Tunjuk <strong>monitoring lintas project</strong> — tabel kehadiran semua karyawan</li>
+        <li>Chart kehadiran 7 hari semua project</li>
+      </ol>
+    </div>
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Super Admin punya view paling tinggi — semua project, semua user. Cocok untuk top management atau IT.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Dari sini bisa lihat kesehatan organisasi secara keseluruhan dalam satu layar."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP C2: KELOLA PROYEK ========= -->
+<section id="adm-2" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-2xl shadow-lg">C2</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Kelola Proyek</h3>
+        <span class="badge badge-time">⏱️ 1.5 menit</span>
+        <span class="badge badge-adm">Super Admin</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/admin/projects</code></p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Demo Buat Project Baru</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Kelola Proyek</strong></li>
+        <li>Lihat card-card project existing</li>
+        <li>Klik <strong>+ Proyek Baru</strong></li>
+        <li>Isi: nama, alamat, jam kerja (08:00–17:00)</li>
+        <li>Klik <strong>peta</strong> → drop pin lokasi → set radius (50m)</li>
+        <li>Set <strong>tanggal mulai / selesai</strong> (kalau time-bound)</li>
+        <li>Klik <strong>Simpan</strong> → project langsung aktif</li>
+      </ol>
+    </div>
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Bikin project baru = tinggal isi nama, lokasi, jam kerja, radius. Selesai. Project langsung bisa diakses Admin Proyek-nya untuk menambah anggota.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Geofence-nya per-project, jadi tiap cabang/lokasi bisa punya radius berbeda."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP C3: KELOLA USER ========= -->
+<section id="adm-3" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-2xl shadow-lg">C3</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Menu Kelola User</h3>
+        <span class="badge badge-time">⏱️ 1.5 menit</span>
+        <span class="badge badge-adm">Super Admin</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/admin/users</code></p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Klik menu <strong>Kelola User</strong></li>
+        <li>Filter search atau status aktif/nonaktif</li>
+        <li>Demo <strong>buat user baru</strong>: nama, email, NIK, manager_id</li>
+        <li>Demo <strong>nonaktifkan</strong> user: pilih alasan (Resigned/Terminated/OnLeave/Retired/Other)</li>
+        <li>User non-aktif tidak bisa login, tapi data historis tetap ada</li>
+      </ol>
+
+      <div class="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200">
+        <div class="text-xs font-semibold uppercase tracking-widest text-amber-700">Highlight Fitur</div>
+        <p class="mt-1 text-sm text-slate-700">
+          <strong>Soft-deactivation</strong> — kita tidak menghapus user. Datanya tetap muncul di laporan historis, tapi tidak bisa login & tidak muncul di dropdown forward-looking (anggota proyek baru, dll).
+        </p>
+      </div>
+    </div>
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Manajemen user terpusat di sini. Yang penting: kalau karyawan resign atau diberhentikan, kita tidak hapus akunnya. Cukup nonaktifkan dengan alasan.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Ini bikin audit trail tetap utuh — laporan presensi bulan-bulan sebelumnya tetap akurat menampilkan mantan karyawan."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STEP C4: ANGGOTA PROYEK ========= -->
+<section id="adm-4" class="max-w-5xl mx-auto px-6 py-12 step-card border-t border-slate-200">
+  <div class="flex items-start gap-4">
+    <div class="step-num shrink-0 w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-2xl shadow-lg">C4</div>
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h3 class="text-2xl font-black text-brand-950">Anggota Proyek</h3>
+        <span class="badge badge-time">⏱️ 1 menit</span>
+        <span class="badge badge-adm">Super Admin / Admin Proyek</span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">URL: <code>/projects/{project}/members</code> · Menu sidebar: <strong>Anggota Proyek</strong></p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-2 gap-6">
+    <div>
+      <h4 class="font-bold text-brand-900">🖱️ Yang Diklik</h4>
+      <ol class="mt-3 space-y-2 text-sm text-slate-700 list-decimal list-inside">
+        <li>Switch ke project demo</li>
+        <li>Klik menu <strong>Anggota Proyek</strong></li>
+        <li>Klik <strong>+ Tambah Anggota</strong></li>
+        <li>Pilih user dari dropdown (cuma user aktif yang muncul)</li>
+        <li>Pilih role: <strong>karyawan / supervisor / admin_proyek</strong></li>
+        <li>Klik <strong>Simpan</strong> → user langsung dapat akses</li>
+      </ol>
+    </div>
+    <div class="talking-box p-4 rounded-xl">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-700">Yang Lu Omongin</div>
+      <p class="mt-2 text-sm text-slate-800">
+        "Satu user bisa jadi anggota di banyak project, dengan role berbeda di tiap project. Misal Pak Budi: di Cabang Jakarta dia Supervisor, di Cabang Bandung dia Karyawan biasa.
+      </p>
+      <p class="mt-2 text-sm text-slate-800">
+        Fleksibilitas ini bikin MovadOne cocok untuk organisasi dengan struktur matrix."
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== CLOSING =================== -->
+<section id="closing" class="bg-brand-gradient text-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-200">
+      <span class="w-8 h-px bg-accent-200"></span> Penutup
+    </div>
+    <h2 class="text-4xl font-black mt-2">Closing &amp; Q&amp;A</h2>
+
+    <div class="mt-8 talking-box bg-white/10 backdrop-blur p-5 rounded-xl border-l-4 border-white">
+      <div class="text-xs font-semibold uppercase tracking-widest text-accent-200">Yang Lu Omongin</div>
+      <p class="mt-2 text-white/95 leading-relaxed">
+        "Itu tadi MovadOne dari sudut pandang 3 user berbeda. Yang ingin saya tegaskan:
+      </p>
+      <ul class="mt-3 text-white/95 space-y-2 list-disc list-inside">
+        <li><strong>Untuk karyawan:</strong> simpel — check-in, kerja, check-out. Tidak perlu training panjang</li>
+        <li><strong>Untuk manager:</strong> visibility real-time, approval cepat, target jelas</li>
+        <li><strong>Untuk perusahaan:</strong> data konsisten, audit-ready, otomatisasi tinggi</li>
+      </ul>
+      <p class="mt-3 text-white/95 leading-relaxed">
+        Ada yang ingin ditanyakan?"
+      </p>
+    </div>
+
+    <h3 class="mt-12 text-2xl font-bold">Antisipasi Pertanyaan Umum</h3>
+    <div class="mt-4 space-y-3">
+      <details class="p-4 rounded-xl bg-white/10 backdrop-blur">
+        <summary class="font-semibold cursor-pointer">"Berapa biaya per user?"</summary>
+        <p class="mt-2 text-white/90 text-sm">→ Jawab sesuai paket pricing yang sudah disepakati tim sales/manajemen. Jangan janji harga di tempat tanpa konfirmasi.</p>
+      </details>
+      <details class="p-4 rounded-xl bg-white/10 backdrop-blur">
+        <summary class="font-semibold cursor-pointer">"Bisa integrasi dengan payroll/HRIS kami?"</summary>
+        <p class="mt-2 text-white/90 text-sm">→ "MovadOne fokus di presensi &amp; aktivitas. Untuk integrasi payroll, kami sediakan export data dalam format Excel/CSV. Integrasi API custom bisa didiskusikan."</p>
+      </details>
+      <details class="p-4 rounded-xl bg-white/10 backdrop-blur">
+        <summary class="font-semibold cursor-pointer">"Bagaimana keamanan data?"</summary>
+        <p class="mt-2 text-white/90 text-sm">→ "Password di-hash bcrypt. File attachment pakai signed URL (tidak bisa diakses tanpa login). Semua action ada audit log. Hosting di-server private."</p>
+      </details>
+      <details class="p-4 rounded-xl bg-white/10 backdrop-blur">
+        <summary class="font-semibold cursor-pointer">"Apakah ada aplikasi mobile native?"</summary>
+        <p class="mt-2 text-white/90 text-sm">→ "Saat ini web-based responsive — bisa diakses dari browser HP dengan UX optimal. Roadmap kami ada Progressive Web App (PWA) untuk offline-ready."</p>
+      </details>
+      <details class="p-4 rounded-xl bg-white/10 backdrop-blur">
+        <summary class="font-semibold cursor-pointer">"Berapa lama implementasi/setup awal?"</summary>
+        <p class="mt-2 text-white/90 text-sm">→ "Setup teknis 2–3 hari kerja. Migrasi data karyawan + training admin: 1 minggu. Soft launch dengan 1 cabang dulu untuk validasi."</p>
+      </details>
+      <details class="p-4 rounded-xl bg-white/10 backdrop-blur">
+        <summary class="font-semibold cursor-pointer">"Bagaimana kalau karyawan tidak punya HP yang support GPS?"</summary>
+        <p class="mt-2 text-white/90 text-sm">→ "Hampir semua smartphone modern punya GPS. Untuk kasus khusus (mis: shared device di pos), kita bisa pasang <code>bypass_geofence</code> per-user."</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- =================== CHEATSHEET =================== -->
+<section id="cheatsheet" class="bg-white py-16 page-break">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-600">
+      <span class="w-8 h-px bg-accent-600"></span> Lampiran
+    </div>
+    <h2 class="text-4xl font-black mt-2 text-brand-950">Cheatsheet — 1 Halaman</h2>
+    <p class="mt-4 text-slate-600">Print halaman ini, taro di samping laptop pas presentasi. Urut flow ringkas.</p>
+
+    <div class="mt-8 p-6 border-2 border-brand-700 rounded-2xl bg-brand-gradient-soft">
+      <h3 class="font-bold text-brand-900 text-lg">PART A · KARYAWAN (Jane) — 12 menit</h3>
+      <ol class="mt-3 text-sm space-y-1 text-slate-800">
+        <li>A1. <strong>Login</strong> → jane@movadone.test (tunjuk fitur 👁 password)</li>
+        <li>A2. <strong>Dashboard</strong> → tunjuk 4 KPI + banner check-in</li>
+        <li>A3. <strong>Presensi</strong> → klik check-in → GPS allow → selfie → konfirm 🎯 <em>fitur kunci</em></li>
+        <li>A4. <strong>Aktivitas</strong> → buka 1 activity → centang subtask → progress auto</li>
+        <li>A5. <strong>Task Harian</strong> → tambah task → centang</li>
+        <li>A6. <strong>Sales Harian</strong> → input penjualan + KPI</li>
+        <li>A7. <strong>Break-in / Break-out</strong> → demo cepat</li>
+        <li>A8. <strong>Pengajuan</strong> → buat request sakit dengan lampiran</li>
+        <li>A9. <strong>Notifikasi</strong> → klik bell, list notif</li>
+        <li>A10. <strong>Check-out</strong> → selfie out → total jam</li>
+        <li>A11. <strong>Profil / Logout</strong></li>
+      </ol>
+    </div>
+
+    <div class="mt-5 p-6 border-2 border-accent-600 rounded-2xl bg-accent-50">
+      <h3 class="font-bold text-accent-800 text-lg">PART B · SUPERVISOR (Pak Budi) — 7 menit</h3>
+      <ol class="mt-3 text-sm space-y-1 text-slate-800">
+        <li>B1. <strong>Dashboard Manager</strong> → banner kuning + tabel tim real-time</li>
+        <li>B2. <strong>Approve Pengajuan</strong> → klik request Rudi → setujui 🎯 <em>highlight</em></li>
+        <li>B3. <strong>Target Karyawan</strong> → buat target Jane → publish</li>
+        <li>B4. <strong>Tim Saya</strong> → jelasin manager vertikal vs project</li>
+        <li>B5. <strong>Sales Dashboard Tim</strong> → toggle personal/tim</li>
+      </ol>
+    </div>
+
+    <div class="mt-5 p-6 border-2 border-slate-700 rounded-2xl bg-slate-100">
+      <h3 class="font-bold text-slate-900 text-lg">PART C · SUPER ADMIN — 5 menit</h3>
+      <ol class="mt-3 text-sm space-y-1 text-slate-800">
+        <li>C1. <strong>Admin Dashboard</strong> → KPI global lintas project</li>
+        <li>C2. <strong>Kelola Proyek</strong> → bikin project baru (geofence)</li>
+        <li>C3. <strong>Kelola User</strong> → tambah user + nonaktifkan dengan reason</li>
+        <li>C4. <strong>Anggota Proyek</strong> → assign user ke project + role</li>
+      </ol>
+    </div>
+
+    <div class="mt-5 p-5 rounded-xl bg-rose-50 border border-rose-200">
+      <h3 class="font-bold text-rose-900">🚨 Jangan Lupa</h3>
+      <ul class="mt-2 text-sm text-slate-700 space-y-1 list-disc list-inside">
+        <li>Browser <strong>Chrome/Edge</strong> + zoom 110%</li>
+        <li>Mode <strong>Incognito</strong> biar tidak cached</li>
+        <li>HP siaga buat backup demo</li>
+        <li>Air minum di meja, napas pelan-pelan 🙂</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =================== FOOTER =================== -->
+<footer class="bg-brand-950 text-white/90 mt-10 py-12 px-6">
+  <div class="max-w-5xl mx-auto text-center">
+    <div class="flex items-center gap-2 justify-center mb-3">
+      <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-black">M</div>
+      <div>
+        <div class="font-bold">MovadOne</div>
+        <div class="text-xs opacity-70">Work Connected</div>
+      </div>
+    </div>
+    <p class="text-xs opacity-70">Demo Script v1.0 — 16 Mei 2026</p>
+    <p class="text-xs opacity-70 mt-1">Internal use only · Disusun untuk presentasi ke calon user</p>
+    <p class="text-sm opacity-90 mt-6 italic">"Pelan-pelan saja. Audience belum tentu paham tech jargon — jelaskan dengan analogi sehari-hari."</p>
+  </div>
+</footer>
+
+</main>
+
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const tocLinks = document.querySelectorAll('.toc a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      const top = s.getBoundingClientRect().top;
+      if (top < 120) current = s.id;
+    });
+    tocLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+
+</body>
+</html>

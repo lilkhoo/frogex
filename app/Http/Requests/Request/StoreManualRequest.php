@@ -28,6 +28,11 @@ class StoreManualRequest extends FormRequest
             'correction_check_out' => ['nullable', 'date_format:H:i', 'after:correction_check_in'],
             'files'                => ['array', 'max:5'],
             'files.*'              => ['file', 'max:10240', 'mimes:jpg,jpeg,png,pdf'],
+
+            // BRD FR-004: support multiple link attachments dicampur dengan file.
+            'links'                => ['array', 'max:5'],
+            'links.*.url'          => ['required_with:links.*', 'string', 'max:2048'],
+            'links.*.label'        => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -40,14 +45,21 @@ class StoreManualRequest extends FormRequest
             'correction_check_in.required_if' => 'Jam check-in koreksi wajib diisi untuk tipe Koreksi.',
             'files.*.mimes'               => 'Format dokumen yang diterima: JPG, PNG, PDF.',
             'files.*.max'                 => 'Ukuran file maksimal 10MB.',
+            'links.*.url.required_with'   => 'URL link wajib diisi jika baris link ditambahkan.',
         ];
     }
 
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $v) {
-            if ($this->input('type') === ManualRequestType::Sick->value && ! $this->hasFile('files')) {
-                $v->errors()->add('files', 'Pengajuan sakit wajib menyertakan dokumen pendukung (surat dokter).');
+            $hasFiles = $this->hasFile('files');
+            $hasLinks = is_array($this->input('links')) && count(array_filter(
+                $this->input('links'),
+                fn ($r) => is_array($r) && ! empty($r['url'])
+            )) > 0;
+
+            if ($this->input('type') === ManualRequestType::Sick->value && ! $hasFiles && ! $hasLinks) {
+                $v->errors()->add('files', 'Pengajuan sakit wajib menyertakan dokumen pendukung (surat dokter / link cloud).');
             }
         });
     }

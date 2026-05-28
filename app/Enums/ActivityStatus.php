@@ -8,6 +8,7 @@ enum ActivityStatus: string
     case InProgress = 'in_progress';
     case Completed  = 'completed';
     case Delayed    = 'delayed';
+    case Cancelled  = 'cancelled';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum ActivityStatus: string
             self::InProgress => 'Dikerjakan',
             self::Completed  => 'Selesai',
             self::Delayed    => 'Terlambat',
+            self::Cancelled  => 'Dibatalkan',
         };
     }
 
@@ -31,5 +33,27 @@ enum ActivityStatus: string
             $progress >= 100 => self::Completed,
             default          => self::InProgress,
         };
+    }
+
+    /**
+     * Status yang ikut dihitung di denominator progress proyek (BRD FR-001).
+     * 'cancelled' di-exclude.
+     */
+    public static function activeForProgress(): array
+    {
+        return [
+            self::Planned->value,
+            self::InProgress->value,
+            self::Completed->value,
+            self::Delayed->value,
+        ];
+    }
+
+    /**
+     * Status yang dianggap "selesai".
+     */
+    public static function completedValues(): array
+    {
+        return [self::Completed->value];
     }
 }

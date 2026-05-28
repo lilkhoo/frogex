@@ -16,6 +16,7 @@ class CheckRequest extends FormRequest
         return [
             'latitude'  => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'accuracy'  => ['nullable', 'numeric', 'min:0'],
             'photo'     => ['required', 'image', 'max:8192', 'mimes:jpg,jpeg,png'],
         ];
     }

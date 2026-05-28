@@ -1,11 +1,11 @@
 <script setup>
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { Link, Head, usePage, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import Avatar from '@/Components/Avatar.vue';
 import EmptyState from '@/Components/EmptyState.vue';
-import { CalendarDaysIcon, MapPinIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
+import { CalendarDaysIcon, MapPinIcon, ExclamationTriangleIcon, ArrowDownTrayIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     attendances: Object,
@@ -23,6 +23,12 @@ watch(filters, (v) => {
 
 const fmtIDDate = (s) => s ? new Date(s).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
 const fmtMin = (m) => m ? Math.floor(m/60) + 'j ' + (m%60) + 'm' : '-';
+
+const exportUrl = computed(() => {
+    const u = new URL(route('export.attendance', project.id), window.location.origin);
+    u.searchParams.set('month', filters.month);
+    return u.toString();
+});
 </script>
 
 <template>
@@ -31,6 +37,10 @@ const fmtMin = (m) => m ? Math.floor(m/60) + 'j ' + (m%60) + 'm' : '-';
         <div class="card p-4 flex flex-wrap items-center gap-3 mb-5">
             <label class="label !mb-0 !mr-2">Periode bulan:</label>
             <input v-model="filters.month" type="month" class="input max-w-xs" />
+            <a :href="exportUrl" class="btn-secondary ml-auto" title="Unduh riwayat kehadiran bulan ini ke Excel (.xls)">
+                <ArrowDownTrayIcon class="size-4" />
+                Export XLS
+            </a>
         </div>
 
         <div class="card">

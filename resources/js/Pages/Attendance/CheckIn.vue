@@ -16,6 +16,11 @@ const page = usePage();
 const project = computed(() => page.props.projectContext?.current);
 const isCheckOut = computed(() => props.mode === 'out');
 
+/* BRD FR-005: feature flag dari Inertia share */
+const geofenceMode = computed(() => page.props.features?.geofence_mode || 'warning'); // 'off' | 'warning' | 'block'
+const hardBlock    = computed(() => geofenceMode.value === 'block');
+const canBypass    = computed(() => !!page.props.auth?.user?.bypass_geofence);
+
 /* state */
 const step = ref(1); // 1=permission, 2=preview, 3=confirm
 const cameraStream = ref(null);
@@ -35,6 +40,7 @@ const canvasRef = ref(null);
 const form = useForm({
     latitude: null,
     longitude: null,
+    accuracy: null,
     photo: null,
 });
 
@@ -141,9 +147,16 @@ async function startFlow() {
     }
 }
 
+const submitBlockedByGeofence = computed(() =>
+    hardBlock.value && !canBypass.value && inRadius.value === false
+);
+
 function submit() {
+    if (submitBlockedByGeofence.value) return;
+
     form.latitude = coords.lat;
     form.longitude = coords.lng;
+    form.accuracy = coords.accuracy;
     form.photo = new File([photoBlob.value], `selfie-${Date.now()}.jpg`, { type: 'image/jpeg' });
 
     const url = isCheckOut.value
@@ -172,14 +185,17 @@ onMounted(() => {
                 <ArrowLeftIcon class="size-4" /> Kembali
             </Link>
 
-            <!-- Hero info -->
+            <!-- Hero info — solid royal blue (match check-in screen mockup) -->
             <div class="card overflow-hidden">
-                <div class="p-5 bg-gradient-to-br from-brand-700 to-brand-900 text-white">
-                    <p class="text-[11px] uppercase tracking-wider text-brand-200 font-semibold mb-1">{{ isCheckOut ? 'Check-out' : 'Check-in' }} ke proyek</p>
-                    <p class="text-xl font-bold">{{ project?.name }}</p>
-                    <p v-if="project?.address" class="text-xs text-brand-100 mt-1.5 flex items-start gap-1.5">
-                        <MapPinIcon class="size-4 shrink-0 mt-0.5" /> {{ project.address }}
-                    </p>
+                <div class="p-5 bg-brand-800 text-white relative overflow-hidden">
+                    <div class="absolute -top-16 -right-10 size-48 bg-white/5 rounded-full blur-3xl"></div>
+                    <div class="relative">
+                        <p class="text-[11px] uppercase tracking-wider text-brand-200 font-semibold mb-1">{{ isCheckOut ? 'Check-out' : 'Check-in' }} ke proyek</p>
+                        <p class="text-xl font-bold">{{ project?.name }}</p>
+                        <p v-if="project?.address" class="text-xs text-brand-100 mt-1.5 flex items-start gap-1.5">
+                            <MapPinIcon class="size-4 shrink-0 mt-0.5" /> {{ project.address }}
+                        </p>
+                    </div>
                 </div>
 
                 <!-- Step 1: permission gate -->
@@ -264,7 +280,23 @@ onMounted(() => {
                             </div>
                         </div>
 
-                        <div v-if="inRadius === false" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 flex items-start gap-2">
+                        <div v-if="inRadius === false && hardBlock && !canBypass"
+                             class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 flex items-start gap-2">
+                            <XCircleIcon class="size-4 shrink-0 mt-0.5" />
+                            <span>
+                                <b>Tidak dapat melakukan absensi.</b>
+                                Anda berada di luar radius lokasi proyek
+                                ({{ distance }} m dari titik, radius {{ project?.radius_m }} m).
+                                Silakan pindah ke area dalam radius sebelum mencoba lagi.
+                            </span>
+                        </div>
+                        <div v-else-if="inRadius === false && hardBlock && canBypass"
+                             class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-xs text-indigo-800 flex items-start gap-2">
+                            <ExclamationTriangleIcon class="size-4 shrink-0 mt-0.5" />
+                            <span>Anda di luar radius, namun akun Anda memiliki <b>bypass_geofence</b>. Absen tetap dapat dilakukan.</span>
+                        </div>
+                        <div v-else-if="inRadius === false"
+                             class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 flex items-start gap-2">
                             <ExclamationTriangleIcon class="size-4 shrink-0 mt-0.5" />
                             <span>Anda di luar radius proyek. Presensi tetap akan tercatat namun ditandai untuk review supervisor.</span>
                         </div>
@@ -278,10 +310,10 @@ onMounted(() => {
                         <button @click="retake" type="button" class="btn-secondary flex-1">
                             <ArrowPathIcon class="size-4" /> Foto ulang
                         </button>
-                        <button @click="submit" :disabled="form.processing" class="btn-primary flex-1">
+                        <button @click="submit" :disabled="form.processing || submitBlockedByGeofence" class="btn-primary flex-1">
                             <CheckCircleIcon v-if="!form.processing" class="size-4" />
                             <ArrowPathIcon v-else class="size-4 animate-spin" />
-                            {{ form.processing ? 'Mengirim...' : 'Konfirmasi & Kirim' }}
+                            {{ form.processing ? 'Mengirim...' : (submitBlockedByGeofence ? 'Diblokir — luar radius' : 'Konfirmasi & Kirim') }}
                         </button>
                     </div>
                 </div>

@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\InactiveReason;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -16,26 +18,56 @@ class UserAdminController extends Controller
 {
     public function index(Request $request): Response
     {
-        $q = $request->string('q')->toString();
-        $query = User::query();
-        if ($q) {
+        $q      = $request->string('q')->toString();
+        $status = $request->string('status')->toString(); // '', 'active', 'inactive'
+
+        $query = User::query()->select([
+            'id', 'name', 'email', 'nik', 'avatar_path',
+            'is_super_admin', 'is_active', 'inactive_reason', 'deactivated_at',
+        ]);
+
+        if ($q !== '') {
             $query->where(function ($w) use ($q) {
                 $w->where('name', 'like', "%{$q}%")
                   ->orWhere('email', 'like', "%{$q}%")
                   ->orWhere('nik', 'like', "%{$q}%");
             });
         }
+
+        if ($status === 'active') {
+            $query->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $query->where('is_active', false);
+        }
+
         $users = $query->orderBy('name')->paginate(20)->withQueryString();
 
+        // Agregat status (untuk angka di filter pill) — 1 query
+        $counts = User::selectRaw('
+            SUM(is_active = 1) as active,
+            SUM(is_active = 0) as inactive,
+            COUNT(*) as total
+        ')->first();
+
         return Inertia::render('Admin/Users/Index', [
-            'users'   => $users,
-            'filters' => ['q' => $q],
+            'users'           => $users,
+            'filters'         => ['q' => $q, 'status' => $status],
+            'counts'          => [
+                'all'      => (int) $counts->total,
+                'active'   => (int) $counts->active,
+                'inactive' => (int) $counts->inactive,
+            ],
+            'inactiveReasons' => InactiveReason::options(),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Users/Form', ['mode' => 'create', 'user' => null]);
+        return Inertia::render('Admin/Users/Form', [
+            'mode' => 'create',
+            'user' => null,
+            'inactiveReasons' => InactiveReason::options(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -48,7 +80,7 @@ class UserAdminController extends Controller
             'is_super_admin' => ['boolean'],
             'password'       => ['required', 'confirmed', Password::min(8)],
         ]);
-        $data['password'] = Hash::make($data['password']);
+        $data['password']  = Hash::make($data['password']);
         $data['is_active'] = true;
         User::create($data);
 
@@ -57,13 +89,33 @@ class UserAdminController extends Controller
 
     public function show(User $user): Response
     {
-        $user->load('projects:id,name');
-        return Inertia::render('Admin/Users/Show', ['user' => $user]);
+        $user->load([
+            'projects:id,name',
+            'deactivator:id,name',
+        ]);
+
+        $payload = $user->toArray();
+        // Sertakan label alasan untuk konsumsi frontend (tanpa harus map ulang).
+        $payload['inactive_reason_label'] = $user->inactive_reason?->label();
+
+        return Inertia::render('Admin/Users/Show', [
+            'user'            => $payload,
+            'inactiveReasons' => InactiveReason::options(),
+        ]);
     }
 
     public function edit(User $user): Response
     {
-        return Inertia::render('Admin/Users/Form', ['mode' => 'edit', 'user' => $user]);
+        $user->load('deactivator:id,name');
+
+        $payload = $user->toArray();
+        $payload['inactive_reason_label'] = $user->inactive_reason?->label();
+
+        return Inertia::render('Admin/Users/Form', [
+            'mode'            => 'edit',
+            'user'            => $payload,
+            'inactiveReasons' => InactiveReason::options(),
+        ]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -92,12 +144,51 @@ class UserAdminController extends Controller
             return back()->with('error', 'Tidak bisa menghapus Super Admin.');
         }
         $user->delete();
-        return back()->with('success', 'User dinonaktifkan (soft delete).');
+        return back()->with('success', 'User dihapus (soft delete).');
     }
 
-    public function toggleActive(User $user): RedirectResponse
+    /**
+     * Toggle status karyawan dengan audit trail.
+     * - Nonaktifkan: butuh `reason` (enum InactiveReason). Set deactivated_at, deactivated_by.
+     * - Aktifkan: clear semua field audit.
+     */
+    public function toggleActive(Request $request, User $user): RedirectResponse
     {
-        $user->update(['is_active' => ! $user->is_active]);
-        return back()->with('success', $user->is_active ? 'User diaktifkan.' : 'User dinonaktifkan.');
+        if ($user->is_super_admin && $user->is_active) {
+            return back()->with('error', 'Tidak bisa menonaktifkan Super Admin.');
+        }
+        if ($user->id === $request->user()->id) {
+            return back()->with('error', 'Tidak bisa menonaktifkan akun sendiri.');
+        }
+
+        if ($user->is_active) {
+            // Akan dinonaktifkan — wajib alasan.
+            $data = $request->validate([
+                'reason' => ['required', Rule::in(InactiveReason::values())],
+            ]);
+
+            DB::transaction(function () use ($user, $data, $request) {
+                $user->update([
+                    'is_active'       => false,
+                    'inactive_reason' => $data['reason'],
+                    'deactivated_at'  => now(),
+                    'deactivated_by'  => $request->user()->id,
+                ]);
+            });
+
+            return back()->with('success', 'User dinonaktifkan.');
+        }
+
+        // Akan diaktifkan kembali — clear audit.
+        DB::transaction(function () use ($user) {
+            $user->update([
+                'is_active'       => true,
+                'inactive_reason' => null,
+                'deactivated_at'  => null,
+                'deactivated_by'  => null,
+            ]);
+        });
+
+        return back()->with('success', 'User diaktifkan.');
     }
 }

@@ -78,6 +78,47 @@ class Project extends Model
         return $this->hasMany(ManualRequest::class);
     }
 
+    public function salesTargets(): HasMany
+    {
+        return $this->hasMany(SalesTarget::class);
+    }
+
+    public function dailySalesEntries(): HasMany
+    {
+        return $this->hasMany(DailySalesEntry::class);
+    }
+
+    public function dailyKpiEntries(): HasMany
+    {
+        return $this->hasMany(DailyKpiEntry::class);
+    }
+
+    /**
+     * Target aktif (published) untuk user tertentu di bulan & tahun.
+     * Karena target sekarang per-individu, harus tahu siapa.
+     */
+    public function activeTargetForUser(int $userId, int $year, int $month): ?SalesTarget
+    {
+        return $this->salesTargets()
+            ->published()
+            ->forPeriod($year, $month)
+            ->forUser($userId)
+            ->first();
+    }
+
+    /**
+     * Semua target user (published) untuk bulan/tahun → agregat tim.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, SalesTarget>
+     */
+    public function activeTargetsForMonth(int $year, int $month)
+    {
+        return $this->salesTargets()
+            ->published()
+            ->forPeriod($year, $month)
+            ->get();
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -108,5 +149,31 @@ class Project extends Model
             return false;
         }
         return $distance <= $this->radius_m;
+    }
+
+    /**
+     * BRD FR-001: progress proyek = round((completed / total active) * 100).
+     * Task ber-status 'cancelled' tidak masuk denominator. Hitung on-the-fly
+     * dengan single agregat query.
+     */
+    public function progressStats(): array
+    {
+        $row = $this->activities()
+            ->whereIn('status', \App\Enums\ActivityStatus::activeForProgress())
+            ->selectRaw(
+                "COUNT(*) as total, SUM(status = ?) as completed",
+                [\App\Enums\ActivityStatus::Completed->value]
+            )
+            ->first();
+
+        $total     = (int) ($row->total ?? 0);
+        $completed = (int) ($row->completed ?? 0);
+        $percent   = $total > 0 ? (int) round(($completed / $total) * 100) : 0;
+
+        return [
+            'total'     => $total,
+            'completed' => $completed,
+            'percent'   => $percent,
+        ];
     }
 }

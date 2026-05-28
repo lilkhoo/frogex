@@ -11,6 +11,7 @@ use App\Models\Attendance;
 use App\Models\ManualRequest;
 use App\Models\Project;
 use App\Models\RequestFile;
+use App\Services\LinkAttachmentValidator;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request as HttpRequest;
@@ -55,12 +56,28 @@ class ManualRequestController extends Controller
         return Inertia::render('Requests/Form');
     }
 
-    public function store(StoreManualRequest $request, Project $project): RedirectResponse
+    public function store(StoreManualRequest $request, Project $project, LinkAttachmentValidator $linkValidator): RedirectResponse
     {
         $user = $request->user();
         $data = $request->validated();
 
-        $req = DB::transaction(function () use ($request, $project, $user, $data) {
+        // Validasi links lebih dulu di luar transaction supaya bisa kembalikan field error per-row.
+        $normalizedLinks = [];
+        if (config('movadone.features.link_attachment') && ! empty($data['links'])) {
+            foreach ((array) $data['links'] as $i => $row) {
+                if (! is_array($row) || empty($row['url'])) continue;
+                $check = $linkValidator->validate($row['url']);
+                if (! $check['valid']) {
+                    return back()->withErrors(["links.{$i}.url" => $check['error']])->withInput();
+                }
+                $normalizedLinks[] = [
+                    'url'   => $check['normalized'],
+                    'label' => $row['label'] ?? null,
+                ];
+            }
+        }
+
+        $req = DB::transaction(function () use ($request, $project, $user, $data, $normalizedLinks) {
             $req = ManualRequest::create([
                 'user_id'              => $user->id,
                 'project_id'           => $project->id,
@@ -78,16 +95,34 @@ class ManualRequestController extends Controller
 
                 RequestFile::create([
                     'manual_request_id' => $req->id,
+                    'type'              => 'file',
                     'path'              => $path,
                     'original_name'     => $file->getClientOriginalName(),
                     'mime'              => $file->getMimeType(),
                     'size_bytes'        => $file->getSize(),
+                    'uploaded_by'       => $user->id,
                 ]);
             }
 
-            $approvers = $project->supervisors()->get()
-                ->merge($project->admins()->get())
+            foreach ($normalizedLinks as $link) {
+                RequestFile::create([
+                    'manual_request_id' => $req->id,
+                    'type'              => 'link',
+                    'url'               => $link['url'],
+                    'label'             => $link['label'],
+                    'uploaded_by'       => $user->id,
+                ]);
+            }
+
+            // Approver hanya yang aktif. User nonaktif tidak menerima notifikasi.
+            $approvers = $project->supervisors()->where('users.is_active', true)->get()
+                ->merge($project->admins()->where('users.is_active', true)->get())
                 ->unique('id');
+
+            // BRD FR-002: notifikasi juga ke manager langsung jika ada (dan aktif)
+            if ($user->manager_id && $user->manager?->is_active) {
+                $approvers = $approvers->merge([$user->manager])->filter()->unique('id');
+            }
 
             NotificationService::pushMany(
                 $approvers,
@@ -128,6 +163,10 @@ class ManualRequestController extends Controller
         abort_unless($req->status === ManualRequestStatus::Pending->value, 422);
 
         $user = $request->user();
+        // BRD BR-06: self-approval dilarang. Eskalasi ke HR/Admin.
+        if ($req->user_id === $user->id && ! $user->is_super_admin) {
+            abort(403, 'Self-approval dilarang. Pengajuan Anda harus disetujui oleh atasan/HR.');
+        }
         $note = $request->validate(['reviewer_note' => ['nullable', 'string', 'max:500']])['reviewer_note'] ?? null;
 
         DB::transaction(function () use ($req, $user, $note) {
@@ -158,6 +197,9 @@ class ManualRequestController extends Controller
         abort_unless($req->status === ManualRequestStatus::Pending->value, 422);
 
         $user = $request->user();
+        if ($req->user_id === $user->id && ! $user->is_super_admin) {
+            abort(403, 'Tidak dapat reject pengajuan sendiri.');
+        }
         $data = $request->validate(['reviewer_note' => ['required', 'string', 'max:500']]);
 
         DB::transaction(function () use ($req, $user, $data) {

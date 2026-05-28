@@ -2,10 +2,8 @@
 import { useForm, Head } from '@inertiajs/vue3';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
-import { EnvelopeIcon, LockClosedIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
-import { ref } from 'vue';
-
-const showPassword = ref(false);
+import PasswordInput from '@/Components/PasswordInput.vue';
+import { EnvelopeIcon, ArrowRightIcon } from '@heroicons/vue/24/outline';
 
 const form = useForm({
     email: '',
@@ -39,15 +37,7 @@ function submit() {
 
             <div>
                 <label class="label" for="password">Password</label>
-                <div class="relative">
-                    <LockClosedIcon class="size-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input id="password" v-model="form.password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password"
-                        class="input pl-10 pr-12" placeholder="••••••••" />
-                    <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-brand-700"
-                        @click="showPassword = !showPassword">
-                        {{ showPassword ? 'Sembunyikan' : 'Tampilkan' }}
-                    </button>
-                </div>
+                <PasswordInput id="password" v-model="form.password" autocomplete="current-password" />
                 <InputError :message="form.errors.password" />
             </div>
 

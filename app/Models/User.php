@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\InactiveReason;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -24,6 +27,11 @@ class User extends Authenticatable
         'is_super_admin',
         'is_active',
         'notify_email',
+        'manager_id',
+        'bypass_geofence',
+        'inactive_reason',
+        'deactivated_at',
+        'deactivated_by',
     ];
 
     protected $hidden = [
@@ -37,6 +45,9 @@ class User extends Authenticatable
         'is_super_admin'    => 'boolean',
         'is_active'         => 'boolean',
         'notify_email'      => 'boolean',
+        'bypass_geofence'   => 'boolean',
+        'inactive_reason'   => InactiveReason::class,
+        'deactivated_at'    => 'datetime',
     ];
 
     protected $appends = ['avatar_url'];
@@ -73,6 +84,16 @@ class User extends Authenticatable
         return $this->hasMany(ManualRequest::class);
     }
 
+    public function dailySalesEntries(): HasMany
+    {
+        return $this->hasMany(DailySalesEntry::class);
+    }
+
+    public function dailyKpiEntries(): HasMany
+    {
+        return $this->hasMany(DailyKpiEntry::class);
+    }
+
     public function notifications(): HasMany
     {
         return $this->hasMany(AppNotification::class)->latest();
@@ -107,5 +128,45 @@ class User extends Authenticatable
             return true;
         }
         return $this->roleInProject($project) !== null;
+    }
+
+    /* === BRD FR-002: Manager hierarchy ============================ */
+
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'manager_id');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(self::class, 'manager_id');
+    }
+
+    public function isManager(): bool
+    {
+        return $this->reports()->exists();
+    }
+
+    public function managesUser(self|int $user): bool
+    {
+        $id = $user instanceof self ? $user->id : $user;
+        return $this->reports()->whereKey($id)->exists();
+    }
+
+    /* === Status karyawan: audit trail =============================== */
+
+    public function deactivator(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'deactivated_by');
+    }
+
+    public function scopeActive(Builder $q): Builder
+    {
+        return $q->where('is_active', true);
+    }
+
+    public function scopeInactive(Builder $q): Builder
+    {
+        return $q->where('is_active', false);
     }
 }

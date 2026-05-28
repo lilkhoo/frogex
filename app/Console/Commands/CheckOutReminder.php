@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 
 class CheckOutReminder extends Command
 {
-    protected $signature = 'mknfroge:checkout-reminder';
+    protected $signature = 'movadone:checkout-reminder';
 
     protected $description = 'Reminder karyawan yang sudah check-in tapi belum check-out di akhir jam kerja';
 

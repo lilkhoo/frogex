@@ -8,6 +8,7 @@ import InputError from '@/Components/InputError.vue';
 import {
     ArrowLeftIcon, CalendarDaysIcon, DocumentIcon, CheckCircleIcon,
     XCircleIcon, UserCircleIcon, ChatBubbleBottomCenterTextIcon,
+    ArrowTopRightOnSquareIcon,
 } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
@@ -87,13 +88,19 @@ const fmtIDDateTime = (s) => s ? new Date(s).toLocaleString('id-ID', { day: '2-d
                     <div v-if="request.files?.length" class="mt-4">
                         <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-2">Dokumen pendukung</p>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            <a v-for="f in request.files" :key="f.id" :href="f.url" target="_blank"
-                                class="block aspect-square rounded-xl overflow-hidden bg-slate-100 border border-slate-200 hover:shadow-card transition">
-                                <img v-if="isImage(f.mime)" :src="f.url" alt="" class="w-full h-full object-cover" />
-                                <div v-else class="w-full h-full grid place-items-center text-rose-600 bg-rose-50">
-                                    <div class="text-center"><DocumentIcon class="size-10 mx-auto" /><span class="text-xs uppercase font-medium block mt-1">PDF</span></div>
-                                </div>
-                            </a>
+                            <div v-for="f in request.files" :key="f.id" class="space-y-1">
+                                <a :href="f.url" target="_blank" rel="noopener noreferrer"
+                                    class="block aspect-square rounded-xl overflow-hidden bg-slate-100 border border-slate-200 hover:shadow-card transition">
+                                    <div v-if="f.is_link" class="w-full h-full grid place-items-center text-sky-600 bg-sky-50">
+                                        <div class="text-center p-2"><ArrowTopRightOnSquareIcon class="size-10 mx-auto" /><span class="text-[10px] uppercase font-medium block mt-1">Link</span></div>
+                                    </div>
+                                    <img v-else-if="isImage(f.mime)" :src="f.url" alt="" class="w-full h-full object-cover" />
+                                    <div v-else class="w-full h-full grid place-items-center text-rose-600 bg-rose-50">
+                                        <div class="text-center"><DocumentIcon class="size-10 mx-auto" /><span class="text-xs uppercase font-medium block mt-1">PDF</span></div>
+                                    </div>
+                                </a>
+                                <p class="text-[11px] text-slate-600 truncate">{{ f.display_name }}</p>
+                            </div>
                         </div>
                     </div>
                 </div>

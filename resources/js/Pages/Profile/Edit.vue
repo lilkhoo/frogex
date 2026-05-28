@@ -4,7 +4,14 @@ import { useForm, Head } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Avatar from '@/Components/Avatar.vue';
 import InputError from '@/Components/InputError.vue';
-import { CameraIcon, KeyIcon, UserCircleIcon } from '@heroicons/vue/24/outline';
+import PasswordInput from '@/Components/PasswordInput.vue';
+import { CameraIcon, KeyIcon, UserCircleIcon, ArrowLeftOnRectangleIcon } from '@heroicons/vue/24/outline';
+import { router } from '@inertiajs/vue3';
+
+function logout() {
+    if (!confirm('Yakin ingin keluar?')) return;
+    router.post(route('logout'));
+}
 
 const props = defineProps({ user: Object });
 
@@ -33,11 +40,14 @@ function pickAvatar(e) {
 }
 
 function saveProfile() {
-    profile.post(route('profile.update'), {
-        forceFormData: true,
-        _method: 'patch',
-        onSuccess: () => profile.reset('avatar'),
-    });
+    // Method spoofing — Laravel butuh `_method` di body POST. Pass via transform()
+    // bukan via opsi visit (opsi visit tidak punya `_method`).
+    profile
+        .transform((data) => ({ ...data, _method: 'patch' }))
+        .post(route('profile.update'), {
+            forceFormData: true,
+            onSuccess: () => profile.reset('avatar'),
+        });
 }
 
 function savePassword() {
@@ -51,9 +61,28 @@ function savePassword() {
     <Head title="Profil" />
     <AppLayout title="Profil Saya">
         <div class="max-w-3xl mx-auto space-y-5">
+            <!-- Hero — solid royal blue (match card "Hi" di mockup) dgn bottom strip accent merah -->
+            <div class="card overflow-hidden">
+                <div class="p-6 bg-brand-800 text-white relative overflow-hidden">
+                    <div class="absolute -top-16 -right-12 size-48 bg-white/5 rounded-full blur-3xl"></div>
+                    <div class="relative flex items-center gap-4">
+                        <Avatar :name="user.name" :src="avatarPreview" size="xl" />
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xl font-bold truncate">{{ user.name }}</p>
+                            <p class="text-sm text-brand-200 truncate">{{ user.email }}</p>
+                            <span class="inline-block mt-1.5 px-2.5 py-0.5 bg-accent-600 text-white text-[10px] uppercase tracking-wider font-semibold rounded-full shadow-soft">
+                                {{ user.is_super_admin ? 'Super Admin' : 'Karyawan' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Accent strip merah tipis — branding MovadOne -->
+                <div class="h-1 bg-accent-600"></div>
+            </div>
+
             <div class="card p-5 sm:p-7">
                 <div class="flex items-center gap-3 mb-5">
-                    <div class="size-10 bg-brand-50 text-brand-700 rounded-xl grid place-items-center"><UserCircleIcon class="size-5" /></div>
+                    <div class="size-10 bg-brand-700 text-white rounded-xl grid place-items-center shadow-soft"><UserCircleIcon class="size-5" /></div>
                     <div>
                         <h2 class="font-semibold text-slate-800">Informasi Profil</h2>
                         <p class="text-xs text-slate-500">Update data diri & preferensi notifikasi.</p>
@@ -105,7 +134,7 @@ function savePassword() {
 
             <div class="card p-5 sm:p-7">
                 <div class="flex items-center gap-3 mb-5">
-                    <div class="size-10 bg-brand-50 text-brand-700 rounded-xl grid place-items-center"><KeyIcon class="size-5" /></div>
+                    <div class="size-10 bg-accent-600 text-white rounded-xl grid place-items-center shadow-soft"><KeyIcon class="size-5" /></div>
                     <div>
                         <h2 class="font-semibold text-slate-800">Ganti Password</h2>
                         <p class="text-xs text-slate-500">Minimum 8 karakter.</p>
@@ -115,17 +144,17 @@ function savePassword() {
                 <form @submit.prevent="savePassword" class="space-y-4 max-w-md">
                     <div>
                         <label class="label">Password saat ini</label>
-                        <input v-model="password.current_password" type="password" class="input" />
+                        <PasswordInput v-model="password.current_password" autocomplete="current-password" :show-lock-icon="false" />
                         <InputError :message="password.errors.current_password" />
                     </div>
                     <div>
                         <label class="label">Password baru</label>
-                        <input v-model="password.password" type="password" class="input" />
+                        <PasswordInput v-model="password.password" autocomplete="new-password" :show-lock-icon="false" />
                         <InputError :message="password.errors.password" />
                     </div>
                     <div>
                         <label class="label">Konfirmasi password baru</label>
-                        <input v-model="password.password_confirmation" type="password" class="input" />
+                        <PasswordInput v-model="password.password_confirmation" autocomplete="new-password" :show-lock-icon="false" />
                     </div>
 
                     <button :disabled="password.processing" class="btn-primary">
@@ -133,6 +162,11 @@ function savePassword() {
                     </button>
                 </form>
             </div>
+
+            <!-- Log Out — accent red outline sesuai mockup -->
+            <button @click="logout" class="btn-danger-outline w-full font-semibold">
+                <ArrowLeftOnRectangleIcon class="size-5" /> Log Out
+            </button>
         </div>
     </AppLayout>
 </template>

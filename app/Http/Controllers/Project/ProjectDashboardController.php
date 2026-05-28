@@ -83,15 +83,16 @@ class ProjectDashboardController extends Controller
             ->limit(10)
             ->get(['id', 'title', 'status', 'progress', 'target_date']);
 
-        /* (3) activity stats — agregat di DB */
+        /* (3) activity stats — agregat di DB (BRD FR-001: exclude cancelled) */
         $activityStatsRow = Activity::where('project_id', $project->id)
             ->where('assigned_to', $user->id)
+            ->whereIn('status', ActivityStatus::activeForProgress())
             ->selectRaw("
                 COUNT(*) as total,
                 SUM(status = ?) as completed,
                 SUM(status = ?) as in_progress,
                 SUM(status = ?) as planned,
-                SUM(status = ?) as delayed
+                SUM(status = ?) as `delayed`
             ", [
                 ActivityStatus::Completed->value,
                 ActivityStatus::InProgress->value,
@@ -110,6 +111,9 @@ class ProjectDashboardController extends Controller
         $activityStats['percent'] = $activityStats['total'] > 0
             ? (int) round(($activityStats['completed'] / $activityStats['total']) * 100)
             : 0;
+
+        /* (3b) project-wide progress (BRD FR-001) */
+        $projectProgress = $project->progressStats();
 
         /* (4) latest request */
         $latestRequest = ManualRequest::where('user_id', $user->id)
@@ -130,6 +134,7 @@ class ProjectDashboardController extends Controller
                 'target_date' => $a->target_date?->toDateString(),
             ]),
             'activityStats'    => $activityStats,
+            'projectProgress'  => $projectProgress,
             'recentAttendances'=> $recentAttendances->values(),
             'latestRequest'    => $latestRequest,
         ]);
@@ -182,7 +187,9 @@ class ProjectDashboardController extends Controller
                 ", [AttendanceStatus::Present->value])
                 ->first();
 
+            // BRD FR-001: exclude task ber-status 'cancelled' dari denominator.
             $taskAgg = Activity::where('project_id', $project->id)
+                ->whereIn('status', ActivityStatus::activeForProgress())
                 ->selectRaw("
                     COUNT(*) as total,
                     SUM(status = ?) as completed
@@ -199,6 +206,22 @@ class ProjectDashboardController extends Controller
             $kpi['percent'] = $kpi['tasks_total'] > 0
                 ? (int) round(($kpi['tasks_completed'] / $kpi['tasks_total']) * 100)
                 : 0;
+
+            /* Attendance-rate periode ini vs periode sebelumnya — utk summary chart.
+             * Rate = present_count / expected_slots (members × days kerja di periode). */
+            $periodDays = max(1, (int) $start->diffInDays($end) + 1);
+            $expectedSlots = max(1, $members->count() * $periodDays);
+            $kpi['attendance_rate'] = (int) round(($kpi['total_attendance'] / $expectedSlots) * 100);
+
+            $prevStart = $start->copy()->subDays($periodDays);
+            $prevEnd   = $start->copy()->subDay();
+            $prevPresent = (int) Attendance::where('project_id', $project->id)
+                ->whereBetween('date', [$prevStart->toDateString(), $prevEnd->toDateString()])
+                ->where('status', AttendanceStatus::Present->value)
+                ->count();
+            $prevRate = (int) round(($prevPresent / $expectedSlots) * 100);
+            $kpi['attendance_rate_prev']  = $prevRate;
+            $kpi['attendance_rate_delta'] = $kpi['attendance_rate'] - $prevRate;
 
             /* (4) chart 7-day — single grouped query */
             $chartStart = $today->copy()->subDays(6)->startOfDay();
